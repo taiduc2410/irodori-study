@@ -1,0 +1,11 @@
+{
+  "name": "zombie-game",
+  "private": true,
+  "type": "commonjs",
+  "scripts": {
+    "extract:kaiwa": "node tools/extract-kaiwa-pdfs.js"
+  },
+  "devDependencies": {
+    "pdf-lib": "1.17.1"
+  }
+}
