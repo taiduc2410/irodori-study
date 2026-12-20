@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0b172a"/>
+      <stop offset="100%" stop-color="#172742"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.78" cy="0.22" r="0.65">
+      <stop offset="0%" stop-color="#c93b2b" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#c93b2b" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="512" height="512" fill="url(#bg)"/>
+  <rect width="512" height="512" fill="url(#glow)"/>
+  <rect x="44" y="44" width="424" height="424" rx="84" fill="none" stroke="#ffffff" stroke-opacity="0.1" stroke-width="4"/>
+  <rect x="106" y="106" width="300" height="300" rx="68" fill="#b22a1d"/>
+  <text x="256" y="318" text-anchor="middle" fill="#ffffff" font-family="'Yu Mincho', 'Hiragino Mincho ProN', 'MS PMincho', Georgia, serif" font-size="214" font-weight="700">い</text>
+  <circle cx="368" cy="368" r="14" fill="#ffffff" fill-opacity="0.92"/>
+</svg>
