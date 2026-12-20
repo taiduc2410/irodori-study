@@ -1,19 +1,43 @@
 # Irodori Note
 
-A personal offline study app for Irodori Elementary 2 (lessons 1–18).
+Ứng dụng học tiếng Nhật offline cá nhân theo giáo trình **Irodori Sơ cấp 2 (Bài 1–18)**.
 
-## Run
+## Cấu trúc dự án
 
-Open `index.html` in a modern browser. The textbook PDF and lesson audio are stored in `assets/`; no internet connection is needed while studying.
+```text
+├── index.html               # Trang ứng dụng chính (mở trực tiếp không cần server)
+├── data/
+│   ├── lessons.js           # 18 bài học, 430+ từ vựng theo nhóm hoạt động & 36 mẫu ngữ pháp
+│   └── media.js             # Ánh xạ PDF giáo trình, trang Kaiwa và file audio offline
+├── js/
+│   ├── utils.js             # Tiện ích DOM, chuẩn hóa chuỗi tiếng Nhật, toast
+│   ├── state.js             # Lưu trữ localStorage, thuật toán SRS 4 cấp độ, sao lưu JSON
+│   ├── speech.js            # Web Speech API (phát âm & nghe theo nhịp)
+│   ├── app.js               # Điều phối điều hướng, dialog và phím tắt
+│   └── views/
+│       ├── home.js          # Tổng quan, mục tiêu hằng ngày, biểu đồ 7 ngày
+│       ├── lessons.js       # Bài học, nhóm từ vựng & ngữ pháp trọng tâm
+│       ├── kaiwa.js         # Nghe Kaiwa có chỉnh tốc độ (0.75× / 1× / 1.25×)
+│       ├── review.js        # Trung tâm luyện tập 4 chế độ (SRS, Trắc nghiệm, Gõ từ, Nghe)
+│       └── vocabulary.js    # Sổ từ vựng, đánh dấu ★, sửa/xóa từ cá nhân
+├── styles/
+│   ├── tokens.css           # Biến màu & chủ đề Sáng / Tối
+│   └── app.css              # Giao diện đáp ứng desktop & mobile
+├── assets/                  # Giáo trình PDF, PDF từng bài Kaiwa & audio offline
+└── tools/
+    └── extract-kaiwa-pdfs.js
+```
 
-The app includes the 2026 complete textbook PDF in its in-app reader and locally stored Kaiwa audio. Lesson 16 has official speaking-practice audio rather than a separate Kaiwa track.
+## Cách sử dụng
 
-Kaiwa cards open a lesson-specific PDF excerpt containing only that lesson's dialogue pages, alongside its local audio. Review can be started for all lessons, one lesson, or the vocabulary currently shown in the vocabulary book. Paced listening speaks the Japanese word, waits for the selected interval, and can then read its Vietnamese meaning aloud; turn that option off to recall the meaning without hearing it.
+Mở trực tiếp `index.html` bằng trình duyệt hiện đại. Toàn bộ giáo trình PDF, audio Kaiwa và dữ liệu học tập đều hoạt động offline.
 
-To regenerate the lesson-specific Kaiwa PDFs after changing the page map, run `npm ci` and then `npm run extract:kaiwa` from this folder. The app itself remains static and offline.
+Để tạo lại các file PDF trích đoạn Kaiwa sau khi sửa bản đồ trang trong `data/media.js`:
+```bash
+npm ci
+npm run extract:kaiwa
+```
 
-## Personal-use materials
+## Ghi chú bản quyền
 
-The textbook and audio are copyright of The Japan Foundation and other respective rights holders. These files are included for the owner's personal study use under the official Irodori site's usage guidelines. Do not redistribute or publish the bundled materials.
-
-The general flashcard suggestions are an independently written study aid, not the complete official vocabulary list. Lesson 4 also includes activity vocabulary groups based on the lesson pages shared by the user; each lesson has in-app page shortcuts to its vocabulary sections. Study progress is saved in this browser on this device.
+Giáo trình PDF và âm thanh thuộc bản quyền của The Japan Foundation và các chủ sở hữu liên quan, chỉ lưu phục vụ mục đích tự học cá nhân. Từ vựng mở rộng và ngữ pháp trọng tâm được biên soạn bổ trợ cho quá trình ôn luyện.

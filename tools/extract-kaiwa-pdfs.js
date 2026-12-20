@@ -3,7 +3,7 @@ const path = require("node:path");
 const { PDFDocument } = require("pdf-lib");
 
 global.window = {};
-require("../offline-media.js");
+require("../data/media.js");
 
 const root = path.resolve(__dirname, "..");
 const sourcePath = path.join(root, "assets", "irodori-s2-2026.pdf");
