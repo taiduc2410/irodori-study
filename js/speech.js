@@ -76,8 +76,11 @@
     return candidates[0];
   }
 
+  const AUDIO_VER = "v2";
+
   async function fetchArrayBuffer(url) {
-    const res = await fetch(url);
+    const sep = url.includes("?") ? "&" : "?";
+    const res = await fetch(`${url}${sep}${AUDIO_VER}`);
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     return res.arrayBuffer();
   }
