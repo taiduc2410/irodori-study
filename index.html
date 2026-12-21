@@ -16,6 +16,7 @@
   <link rel="stylesheet" href="styles/app.css">
   <script src="data/lessons.js" defer></script>
   <script src="data/media.js" defer></script>
+  <script src="data/vocab-audio.js" defer></script>
   <script src="js/utils.js" defer></script>
   <script src="js/state.js" defer></script>
   <script src="js/speech.js" defer></script>
@@ -399,45 +400,74 @@
             </section>
 
             <section class="practice-card read-aloud-panel">
-              <div>
-                <p class="eyebrow">NGHE THỤ ĐỘNG &amp; TỰ NHỚ NGHĨA</p>
-                <h3>Nghe từng từ theo nhịp</h3>
-                <p class="widget-sub">Nghe tiếng Nhật, nghỉ vài giây để tự nhớ nghĩa rồi nghe tiếp.</p>
+              <div class="practice-top">
+                <div>
+                  <p class="eyebrow">GIỌNG AI · PHÁT NỀN &amp; NGHE KHI NGỦ</p>
+                  <h3>Nghe từ vựng theo nhịp</h3>
+                </div>
+                <span class="ai-voice-badge" title="Giọng AI Neural Nhật (Nanami) &amp; Việt (Hoài My)">✦ AI Voice</span>
               </div>
+              <p class="widget-sub">Ghép sẵn thành 1 bản audio liền mạch bằng giọng AI tự nhiên — hỗ trợ <strong>tắt màn hình iPhone vẫn phát nền</strong> và <strong>lặp lại liên tục</strong> khi ngủ.</p>
               <div class="paced-now-playing hidden" id="paced-now-playing">
                 <small id="paced-word-kana"></small>
                 <b id="paced-word-jp"></b>
                 <span id="paced-word-vi"></span>
               </div>
+              <div class="paced-audio-wrap hidden" id="paced-audio-wrap">
+                <audio id="paced-audio-player" controls playsinline></audio>
+                <div class="sleep-countdown hidden" id="sleep-countdown">🌙 Tự tắt sau: <b id="sleep-countdown-val"></b></div>
+              </div>
               <div class="read-aloud-controls">
-                <label for="read-aloud-delay">Thời gian nghỉ
+                <label for="read-aloud-delay">Nghỉ nhớ nghĩa
                   <select id="read-aloud-delay">
+                    <option value="2">2 giây</option>
                     <option value="3">3 giây</option>
                     <option value="5" selected>5 giây</option>
                     <option value="8">8 giây</option>
                     <option value="12">12 giây</option>
                   </select>
                 </label>
-                <label class="read-aloud-vietnamese">
+                <label for="read-aloud-repeat-ja">Đọc tiếng Nhật
+                  <select id="read-aloud-repeat-ja">
+                    <option value="1" selected>1 lần / từ</option>
+                    <option value="2">2 lần / từ</option>
+                  </select>
+                </label>
+                <label for="read-aloud-speed">Tốc độ
+                  <select id="read-aloud-speed">
+                    <option value="0.75">0.75× (chậm)</option>
+                    <option value="0.9">0.9× (vừa)</option>
+                    <option value="1" selected>1.0× (chuẩn)</option>
+                    <option value="1.15">1.15× (nhanh)</option>
+                  </select>
+                </label>
+                <label for="read-aloud-sleep">Hẹn giờ ngủ
+                  <select id="read-aloud-sleep">
+                    <option value="0" selected>Không hẹn</option>
+                    <option value="15">15 phút</option>
+                    <option value="30">30 phút</option>
+                    <option value="45">45 phút</option>
+                    <option value="60">60 phút</option>
+                  </select>
+                </label>
+              </div>
+              <div class="read-aloud-toggles">
+                <label class="read-aloud-check">
                   <input id="read-aloud-vietnamese" type="checkbox" checked>
-                  <span>Đọc nghĩa tiếng Việt</span>
+                  <span>Đọc nghĩa tiếng Việt (giọng AI tự nhiên)</span>
+                </label>
+                <label class="read-aloud-check">
+                  <input id="read-aloud-loop" type="checkbox" checked>
+                  <span>🔁 Lặp lại liên tục (nghe khi tắt màn hình)</span>
                 </label>
               </div>
-              <div class="voice-picker-row">
-                <label for="vi-voice-select">Giọng tiếng Việt
-                  <select id="vi-voice-select" aria-label="Chọn giọng đọc tiếng Việt"></select>
-                </label>
-              </div>
-              <p class="voice-warning hidden" id="vi-voice-notice" role="status">
-                Trình duyệt hiện chưa có giọng tiếng Việt bản xứ — app sẽ hiển thị nghĩa tiếng Việt trên màn hình thay vì đọc sai giọng. Mẹo: Mở app bằng <strong>Microsoft Edge</strong> để có giọng Việt tự nhiên (Hoài My / Nam Minh).
-              </p>
               <div class="read-aloud-buttons">
-                <button type="button" class="button button-primary" id="read-aloud-start">▶ Bắt đầu nghe</button>
+                <button type="button" class="button button-vermilion" id="read-aloud-start">▶ Bắt đầu nghe nền</button>
                 <button type="button" class="button button-outline" id="read-aloud-pause" disabled>⏸ Tạm dừng</button>
                 <button type="button" class="button button-outline" id="read-aloud-stop" disabled>■ Dừng</button>
               </div>
               <progress id="read-aloud-progress" max="1" value="0"></progress>
-              <p class="read-aloud-status" id="read-aloud-status" role="status" aria-live="polite">Sẵn sàng nghe toàn bộ từ trong phạm vi đã chọn.</p>
+              <p class="read-aloud-status" id="read-aloud-status" role="status" aria-live="polite">Chọn bài ở thanh "Phạm vi" phía trên rồi bấm Bắt đầu nghe nền.</p>
             </section>
           </div>
         </div>

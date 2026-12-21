@@ -53,7 +53,7 @@
             <td><span class="table-lesson">${word.custom ? "Cá nhân" : `Bài ${lessonCode(word.lesson)}`}</span></td>
             <td><span class="status-pill ${statusClass}">${statusLabel}</span></td>
             <td class="table-actions-cell">
-              <button type="button" class="table-sound" data-speak="${esc(word.reading)}" aria-label="Nghe ${esc(word.word)}" title="Nghe phát âm">♫</button>
+              <button type="button" class="table-sound" data-speak="${esc(word.word)}" data-word-id="${esc(word.id)}" aria-label="Nghe ${esc(word.word)}" title="Nghe phát âm AI">♫</button>
               ${
                 word.custom
                   ? `<button type="button" class="table-action-btn" data-edit-word="${esc(word.id)}" aria-label="Sửa từ" title="Chỉnh sửa">✎</button>

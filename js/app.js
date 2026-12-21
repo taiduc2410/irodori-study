@@ -255,7 +255,10 @@
 
       const sound = event.target.closest("[data-speak]");
       if (sound) {
-        window.IrodoriSpeech.speak(sound.dataset.speak, { onError: showToast });
+        window.IrodoriSpeech.speak(sound.dataset.speak, {
+          wordId: sound.dataset.wordId,
+          onError: showToast
+        });
       }
     });
 

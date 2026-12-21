@@ -326,7 +326,7 @@
       window.IrodoriState.recordPracticeHit(showToast);
       $("#typing-feedback").textContent = `Chính xác! ${current.word} (${current.reading})`;
       $("#typing-feedback").className = "quiz-feedback correct";
-      window.IrodoriSpeech.speak(current.reading, { onError: showToast });
+      window.IrodoriSpeech.speak(current.word, { wordId: current.id, onError: showToast });
     } else {
       $("#typing-feedback").textContent = `Đáp án đúng: ${current.word} (${current.reading})`;
       $("#typing-feedback").className = "quiz-feedback incorrect";
@@ -363,7 +363,7 @@
       .join("");
     $("#listen-question").classList.remove("hidden");
     $("#listen-streak").textContent = `Chuỗi đúng: ${listeningStreak}`;
-    window.IrodoriSpeech.speak(listeningWord.reading, { onError: showToast });
+    window.IrodoriSpeech.speak(listeningWord.word, { wordId: listeningWord.id, onError: showToast });
   }
 
   function handleListeningAnswer(selectedId, btnEl) {
@@ -390,14 +390,34 @@
 
   function startPacedListening() {
     const words = getScopeWords();
+    const scopeSelect = $("#review-lesson-filter");
+    const scopeLabel = scopeSelect?.options?.[scopeSelect.selectedIndex]?.text || "Luyện nghe từ vựng";
+    const audioEl = $("#paced-audio-player");
+
     window.IrodoriSpeech.startPaced(
       words,
       {
+        audioEl,
+        scopeLabel,
         getDelaySeconds: () => Number($("#read-aloud-delay").value) || 5,
-        shouldReadVietnamese: () => $("#read-aloud-vietnamese").checked
+        getRepeatJa: () => Number($("#read-aloud-repeat-ja")?.value) || 1,
+        getPlaybackRate: () => Number($("#read-aloud-speed")?.value) || 1,
+        getSleepMinutes: () => Number($("#read-aloud-sleep")?.value) || 0,
+        shouldReadVietnamese: () => $("#read-aloud-vietnamese").checked,
+        shouldLoop: () => $("#read-aloud-loop")?.checked
       },
       {
         onError: showToast,
+        onTrackReady: ready => {
+          $("#paced-audio-wrap")?.classList.toggle("hidden", !ready);
+        },
+        onSleepRemain: text => {
+          const box = $("#sleep-countdown");
+          const val = $("#sleep-countdown-val");
+          if (!box || !val) return;
+          box.classList.toggle("hidden", !text);
+          val.textContent = text;
+        },
         onControlsChange: (active, paused) => {
           $("#read-aloud-start").disabled = active;
           $("#read-aloud-pause").disabled = !active;
@@ -420,12 +440,14 @@
           $("#paced-word-vi").textContent = showMeaning ? word.meaning : "… tự nhớ nghĩa …";
         },
         onStop: () => {
-          $("#read-aloud-status").textContent = "Đã dừng chế độ nghe từ.";
+          $("#sleep-countdown")?.classList.add("hidden");
+          $("#read-aloud-status").textContent = "Đã dừng chế độ nghe nền.";
         },
         onComplete: (completed, total) => {
+          $("#sleep-countdown")?.classList.add("hidden");
           $("#read-aloud-status").textContent = completed
-            ? `Đã đọc xong ${total} từ.`
-            : "Đã dừng chế độ nghe từ.";
+            ? `Đã nghe xong ${total} từ.`
+            : "Đã dừng chế độ nghe nền.";
         }
       }
     );
@@ -457,7 +479,7 @@
     });
     $("#speak-card").addEventListener("click", () => {
       const w = sessionWords[cardIndex];
-      if (w) window.IrodoriSpeech.speak(w.reading, { onError: showToast });
+      if (w) window.IrodoriSpeech.speak(w.word, { wordId: w.id, onError: showToast });
     });
     $("#star-card").addEventListener("click", toggleStarCurrentCard);
     $("#toggle-kana").addEventListener("click", () => {
@@ -485,7 +507,7 @@
     });
     $("#quiz-speak-btn").addEventListener("click", () => {
       const current = quizQueue[quizIndex];
-      if (current) window.IrodoriSpeech.speak(current.reading, { onError: showToast });
+      if (current) window.IrodoriSpeech.speak(current.word, { wordId: current.id, onError: showToast });
     });
     $("#quiz-options").addEventListener("click", e => {
       const btn = e.target.closest("[data-quiz-answer]");
@@ -523,7 +545,7 @@
     // Listening controls
     $("#start-listening").addEventListener("click", startListeningQuiz);
     $("#play-question").addEventListener("click", () => {
-      if (listeningWord) window.IrodoriSpeech.speak(listeningWord.reading, { onError: showToast });
+      if (listeningWord) window.IrodoriSpeech.speak(listeningWord.word, { wordId: listeningWord.id, onError: showToast });
     });
     $("#listen-options").addEventListener("click", e => {
       const btn = e.target.closest("[data-listen-answer]");
@@ -532,37 +554,11 @@
     $("#read-aloud-start").addEventListener("click", startPacedListening);
     $("#read-aloud-pause").addEventListener("click", () => window.IrodoriSpeech.togglePaced());
     $("#read-aloud-stop").addEventListener("click", () => window.IrodoriSpeech.stopPaced(true));
-
-    const viVoiceSelect = $("#vi-voice-select");
-    const viVoiceNotice = $("#vi-voice-notice");
-    const viCheckbox = $("#read-aloud-vietnamese");
-
-    const populateVietnameseVoices = () => {
-      const voices = window.IrodoriSpeech.getVoicesFor("vi");
-      if (!viVoiceSelect || !viVoiceNotice) return;
-      if (!voices.length) {
-        viVoiceSelect.innerHTML = `<option value="">Chưa có giọng tiếng Việt</option>`;
-        viVoiceSelect.disabled = true;
-        viVoiceNotice.classList.remove("hidden");
-        if (viCheckbox) viCheckbox.checked = false;
-      } else {
-        viVoiceSelect.disabled = false;
-        viVoiceNotice.classList.add("hidden");
-        const saved = window.IrodoriState.state.viVoiceURI;
-        viVoiceSelect.innerHTML = voices
-          .map(v => `<option value="${esc(v.voiceURI)}">${esc(v.name)} (${esc(v.lang)})</option>`)
-          .join("");
-        if (saved && voices.some(v => v.voiceURI === saved)) {
-          viVoiceSelect.value = saved;
-        }
-      }
-    };
-
-    populateVietnameseVoices();
-    window.IrodoriSpeech.onVoicesChanged(populateVietnameseVoices);
-    viVoiceSelect?.addEventListener("change", e => {
-      window.IrodoriState.setVoicePrefs({ viVoiceURI: e.target.value }, showToast);
-      window.IrodoriSpeech.speak("Xin chào, đây là giọng đọc tiếng Việt.", { lang: "vi-VN", onError: showToast });
+    $("#read-aloud-loop")?.addEventListener("change", e => {
+      window.IrodoriSpeech.setPacedLoop(e.target.checked);
+    });
+    $("#read-aloud-speed")?.addEventListener("change", e => {
+      window.IrodoriSpeech.setPacedRate(e.target.value);
     });
   }
 
@@ -581,7 +577,8 @@
     } else if (event.key === "4") {
       rateCard("easy");
     } else if (event.key.toLowerCase() === "s") {
-      window.IrodoriSpeech.speak(sessionWords[cardIndex].reading, { onError: showToast });
+      const w = sessionWords[cardIndex];
+      window.IrodoriSpeech.speak(w.word, { wordId: w.id, onError: showToast });
     } else if (event.key.toLowerCase() === "f") {
       toggleStarCurrentCard();
     }
