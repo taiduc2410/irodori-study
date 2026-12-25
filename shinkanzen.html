@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f6f8">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Shinkanzen N3">
+  <link rel="icon" type="image/svg+xml" href="assets/icons/icon.svg">
+  <link rel="icon" type="image/png" sizes="192x192" href="assets/icons/icon-192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/icons/apple-touch-icon.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <title>Shinkanzen Master N3 — Luyện Nghe (聴解) &amp; Phân Tích Bẫy JLPT</title>
+  <link rel="stylesheet" href="styles/tokens.css">
+  <link rel="stylesheet" href="styles/app.css">
+  <link rel="stylesheet" href="styles/books.css">
+  <script>try{var t=localStorage.getItem("irodori-theme-v1");if(t==="dark"||t==="light")document.documentElement.dataset.theme=t}catch(e){}</script>
+  <script src="data/lessons.js" defer></script>
+  <script src="data/media.js" defer></script>
+  <script src="data/shinkanzen-n3-listening.js" defer></script>
+  <script src="js/book-common.js" defer></script>
+  <script src="js/shinkanzen-app.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="studio-header">
+      <div class="studio-header-inner">
+        <a class="brand" href="#overview" data-view="overview" aria-label="Shinkanzen N3 - Tổng quan luyện nghe">
+          <span class="brand-mark mark-shinkanzen">聴</span>
+          <span class="brand-text"><strong>shinkanzen<span class="brand-dot">.</span></strong><small>N3 · LUYỆN NGHE (聴解)</small></span>
+        </a>
+
+        <nav class="studio-nav" aria-label="Điều hướng Shinkanzen">
+          <button class="nav-item active" type="button" data-view="overview">Tổng quan</button>
+          <button class="nav-item" type="button" data-view="drills">Kỹ năng âm <span class="nav-count">24</span></button>
+          <button class="nav-item" type="button" data-view="mondai">5 Mondai JLPT <span class="nav-count">33</span></button>
+          <button class="nav-item" type="button" data-view="mp3">Kho MP3 sẵn có <span class="nav-count">18</span></button>
+        </nav>
+
+        <div class="top-actions">
+          <a class="settings-chip" href="index.html" aria-label="Quay về màn hình chọn sách" title="Quay về chọn sách">
+            <span aria-hidden="true">⇦</span><span class="settings-chip-label">Đổi sách</span>
+          </a>
+          <button class="settings-chip" type="button" id="btn-open-voice" aria-label="Cài đặt giọng đọc tiếng Nhật">
+            <span aria-hidden="true">🎙</span><span class="settings-chip-label">Giọng đọc</span>
+          </button>
+          <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Bật giao diện tối" aria-pressed="false">
+            <span class="theme-toggle-icon" aria-hidden="true">☾</span>
+            <span class="theme-toggle-label">Tối</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="main">
+      <!-- ==================== 1. OVERVIEW VIEW ==================== -->
+      <section class="view active" id="view-overview">
+        <div class="welcome-row">
+          <div class="welcome-title-wrap">
+            <h1>Shinkanzen <em>聴解 N3.</em></h1>
+            <p class="welcome-sub">新完全マスター聴解 · Luyện bắt âm đặc trưng, tránh bẫy hội thoại &amp; chinh phục 5 Mondai nghe hiểu</p>
+          </div>
+          <div class="daily-badge">
+            <b>耳を鍛えて、罠を見抜く。</b>
+            <span class="daily-sep" aria-hidden="true">|</span>
+            <small>Rèn tai nhạy bén, bắt trọn ý chính.</small>
+          </div>
+        </div>
+
+        <div class="bento-row-1">
+          <article class="hero-card hero-shinkanzen">
+            <div class="hero-top">
+              <div class="hero-copy">
+                <div class="hero-kicker"><span class="live-dot" style="background:#38bdf8"></span> PHÒNG LUYỆN NGHE ĐA GIỌNG · 0Đ CHI PHÍ API</div>
+                <h2>Luyện tai chuẩn thi,<br>bắt đúng từ khóa chuyển ý.</h2>
+                <p>Hệ thống tự động phối giọng Nam – Nữ – Dẫn truyện bằng Web Speech API trên trình duyệt (kèm điều chỉnh tốc độ &amp; nghe nhại từng câu) và tích hợp sẵn 18 bộ MP3 hội thoại thực tế offline.</p>
+              </div>
+              <div class="studio-mark" aria-hidden="true">聴</div>
+            </div>
+
+            <div class="hero-footer">
+              <div class="hero-progress-wrap">
+                <div class="hero-progress-meta">
+                  <span>Tiến độ hoàn thành 57 bài luyện nghe Shinkanzen</span>
+                  <b id="sk-progress-label">0 / 57 bài đã luyện</b>
+                </div>
+                <div class="hero-progress"><span id="sk-progress-bar"></span></div>
+              </div>
+              <div class="hero-actions">
+                <button class="button button-teal" type="button" id="btn-hero-mondai">Luyện 5 Mondai JLPT <span>→</span></button>
+                <button class="button button-hero-ghost" type="button" data-view="drills">Luyện nhận diện biến âm</button>
+                <button class="button button-hero-ghost" type="button" data-view="mp3">🎧 Nghe MP3 giọng thật</button>
+              </div>
+            </div>
+          </article>
+
+          <div class="stats-grid">
+            <article class="stat-card">
+              <div class="stat-top"><span class="stat-trend">ĐÃ LUYỆN</span><span class="stat-icon teal">🎧</span></div>
+              <div class="stat-body">
+                <b class="stat-number" id="sk-stat-done">0 / 57</b>
+                <span class="stat-label">câu nghe đã hoàn thành</span>
+              </div>
+            </article>
+            <article class="stat-card">
+              <div class="stat-top"><span class="stat-trend">TỈ LỆ ĐÚNG</span><span class="stat-icon jade">✓</span></div>
+              <div class="stat-body">
+                <b class="stat-number jade-text" id="sk-stat-acc">—</b>
+                <span class="stat-label" id="sk-stat-acc-sub">Chưa có lượt trả lời</span>
+              </div>
+            </article>
+            <article class="stat-card">
+              <div class="stat-top"><span class="stat-trend">KỸ NĂNG ÂM</span><span class="stat-icon ink">音</span></div>
+              <div class="stat-body">
+                <b class="stat-number" id="sk-stat-drills">0 / 24</b>
+                <span class="stat-label">bài biến âm &amp; kính ngữ</span>
+              </div>
+            </article>
+            <article class="stat-card">
+              <div class="stat-top"><span class="stat-trend">5 MONDAI THI</span><span class="stat-icon vermilion">問</span></div>
+              <div class="stat-body">
+                <b class="stat-number" id="sk-stat-mondai">0 / 33</b>
+                <span class="stat-label">bài hội thoại chuẩn JLPT</span>
+              </div>
+            </article>
+          </div>
+        </div>
+
+        <div class="page-intro" style="padding-bottom:4px">
+          <p class="eyebrow">CẤU TRÚC SHINKANZEN MASTER N3</p>
+          <h2 style="margin:0;font-size:22px">Chọn chuyên đề luyện nghe</h2>
+        </div>
+        <div class="sk-mondai-cards" id="sk-overview-cards"></div>
+      </section>
+
+      <!-- ==================== 2. SOUND DRILLS VIEW ==================== -->
+      <section class="view" id="view-drills">
+        <div class="page-intro">
+          <p class="eyebrow">PHẦN 1 · 音の特徴を聞き取る (NHẬN DIỆN ĐẶC TRƯNG ÂM THANH)</p>
+          <h1>Kỹ năng <em>bắt âm nền tảng.</em></h1>
+          <p>Luyện nghe phân biệt các dạng rút gọn văn nói (ちゃう・とく・なきゃ), trường âm, âm ngắt っ, số đếm đặc biệt, ngữ điệu ẩn ý từ chối và kính ngữ.</p>
+        </div>
+
+        <div class="toolbar-card">
+          <div class="toolbar-row">
+            <div class="filter-pills" id="drill-skill-pills" role="group" aria-label="Chọn kỹ năng nghe"></div>
+            <span class="result-count" id="drill-result-count"></span>
+          </div>
+        </div>
+
+        <div class="sk-studio-layout">
+          <aside class="sk-sidebar">
+            <p class="eyebrow" style="margin:0">DANH SÁCH BÀI TẬP</p>
+            <div class="sk-item-list" id="drill-item-list"></div>
+          </aside>
+
+          <div class="sk-stage" id="drill-stage"></div>
+        </div>
+      </section>
+
+      <!-- ==================== 3. 5 MONDAI JLPT STUDIO ==================== -->
+      <section class="view" id="view-mondai">
+        <div class="page-intro">
+          <p class="eyebrow">PHẦN 2 · 本試験形式 5 MONDAI (LUYỆN ĐỀ CHUẨN JLPT N3)</p>
+          <h1>Luyện nghe <em>5 Mondai.</em></h1>
+          <p>Mô phỏng đúng trình tự đọc băng thi JLPT: dẫn nhập → câu hỏi → hội thoại Nam/Nữ → lặp lại câu hỏi. Riêng Mondai 3, 4, 5 các lựa chọn được đọc trong băng (ẩn chữ trước khi chọn đáp án như thi thật).</p>
+        </div>
+
+        <div class="toolbar-card">
+          <div class="toolbar-row">
+            <div class="filter-pills" id="mondai-type-pills" role="group" aria-label="Chọn dạng Mondai"></div>
+            <button type="button" class="button button-outline" id="btn-random-mondai" style="min-height:34px;font-size:12px">🎲 Câu chưa làm ngẫu nhiên</button>
+          </div>
+        </div>
+
+        <div class="sk-studio-layout">
+          <aside class="sk-sidebar">
+            <p class="eyebrow" style="margin:0" id="mondai-sidebar-title">DANH SÁCH CÂU HỎI</p>
+            <div class="sk-item-list" id="mondai-item-list"></div>
+          </aside>
+
+          <div class="sk-stage" id="mondai-stage"></div>
+        </div>
+      </section>
+
+      <!-- ==================== 4. BONUS OFFLINE MP3 STUDIO ==================== -->
+      <section class="view" id="view-mp3">
+        <div class="page-intro">
+          <p class="eyebrow">TẬN DỤNG TÀI LIỆU AUDIO CÓ SẴN · 100% OFFLINE</p>
+          <h1>Nghe MP3 <em>giọng người thật.</em></h1>
+          <p>Tận dụng 18 bộ file thu âm hội thoại tiếng Nhật bản xứ có sẵn trong máy để bạn luyện nghe bắt từ khóa, shadowing theo tốc độ 0.75× – 1.25× và đối chiếu lời thoại PDF gốc hoàn toàn miễn phí.</p>
+          <div class="speed-bar" role="group" aria-label="Tốc độ phát MP3">
+            <span>Tốc độ phát MP3:</span>
+            <button type="button" class="filter-pill" data-mp3-rate="0.75">0.75×</button>
+            <button type="button" class="filter-pill selected" data-mp3-rate="1">1.0×</button>
+            <button type="button" class="filter-pill" data-mp3-rate="1.25">1.25×</button>
+          </div>
+        </div>
+
+        <div class="kaiwa-grid" id="sk-mp3-grid"></div>
+      </section>
+    </main>
+
+    <nav class="mobile-nav" aria-label="Điều hướng Shinkanzen trên điện thoại" style="grid-template-columns:repeat(4,minmax(0,1fr))">
+      <button class="nav-item mobile-nav-item active" type="button" data-view="overview"><span class="nav-icon">⌂</span><span>Tổng quan</span></button>
+      <button class="nav-item mobile-nav-item" type="button" data-view="drills"><span class="nav-icon">音</span><span>Kỹ năng âm</span></button>
+      <button class="nav-item mobile-nav-item" type="button" data-view="mondai"><span class="nav-icon">聴</span><span>5 Mondai</span></button>
+      <button class="nav-item mobile-nav-item" type="button" data-view="mp3"><span class="nav-icon">♫</span><span>MP3 sẵn có</span></button>
+    </nav>
+  </div>
+
+  <!-- VOICE SETTINGS DIALOG -->
+  <dialog class="word-dialog" id="voice-dialog" closedby="any" aria-label="Cài đặt giọng đọc tiếng Nhật">
+    <form id="voice-form" method="dialog">
+      <button class="dialog-close" type="button" id="close-voice-dialog" aria-label="Đóng">×</button>
+      <p class="eyebrow">WEB SPEECH API · MIỄN PHÍ</p>
+      <h2>Cấu hình <em>giọng đọc.</em></h2>
+      <p class="dialog-sub">Chọn giọng tiếng Nhật có sẵn trên trình duyệt / hệ điều hành của bạn để phân vai Nam, Nữ và Dẫn truyện rõ ràng nhất.</p>
+      <label>Giọng Nam (男の人)
+        <select id="voice-select-M"></select>
+      </label>
+      <label>Giọng Nữ (女の人)
+        <select id="voice-select-F"></select>
+      </label>
+      <label>Giọng Dẫn truyện (ナレーター)
+        <select id="voice-select-N"></select>
+      </label>
+      <label>Tốc độ đọc mặc định
+        <select id="voice-select-rate">
+          <option value="0.75">0.75× (Chậm – dễ nghe rõ từng âm)</option>
+          <option value="0.9">0.9× (Hơi chậm)</option>
+          <option value="1" selected>1.0× (Tốc độ thi JLPT chuẩn)</option>
+          <option value="1.15">1.15× (Nhanh – rèn phản xạ cao)</option>
+        </select>
+      </label>
+      <div class="backup-box">
+        <p class="backup-note" id="voice-status-note">Mẹo: Trình duyệt Microsoft Edge hoặc Chrome trên Windows / macOS / iOS hỗ trợ sẵn giọng đọc Neural tiếng Nhật rất tự nhiên.</p>
+        <div class="backup-actions">
+          <button type="button" class="button button-outline" id="btn-test-male">▶ Thử giọng Nam</button>
+          <button type="button" class="button button-outline" id="btn-test-female">▶ Thử giọng Nữ</button>
+        </div>
+      </div>
+      <div class="dialog-actions">
+        <button class="button button-teal" type="submit">Lưu cấu hình <span>✓</span></button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- PDF TRANSCRIPT DIALOG FOR OFFLINE MP3 -->
+  <dialog class="book-dialog dialogue-dialog" id="sk-pdf-dialog" closedby="any" aria-labelledby="sk-pdf-title">
+    <div class="book-dialog-head">
+      <div><p class="eyebrow">ĐỐI CHIẾU LỜI THOẠI GỐC OFFLINE</p><h2 id="sk-pdf-title">Lời thoại</h2></div>
+      <button class="dialog-close" type="button" id="close-sk-pdf" aria-label="Đóng">×</button>
+    </div>
+    <div class="dialogue-audio-list" id="sk-pdf-audio-list"></div>
+    <iframe id="sk-pdf-frame" title="Trang PDF lời thoại offline" loading="lazy"></iframe>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>

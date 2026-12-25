@@ -1,0 +1,613 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f6f8">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Irodori">
+  <link rel="icon" type="image/svg+xml" href="assets/icons/icon.svg">
+  <link rel="icon" type="image/png" sizes="192x192" href="assets/icons/icon-192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/icons/apple-touch-icon.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <title>Irodori Note — Học tiếng Nhật mỗi ngày</title>
+  <link rel="stylesheet" href="styles/tokens.css">
+  <link rel="stylesheet" href="styles/app.css">
+  <script>try{var t=localStorage.getItem("irodori-theme-v1");if(t==="dark"||t==="light")document.documentElement.dataset.theme=t}catch(e){}</script>
+  <script src="data/lessons.js" defer></script>
+  <script src="data/media.js" defer></script>
+  <script src="data/vocab-audio.js?v=2" defer></script>
+  <script src="js/utils.js" defer></script>
+  <script src="js/state.js" defer></script>
+  <script src="js/speech.js?v=2" defer></script>
+  <script src="js/views/home.js" defer></script>
+  <script src="js/views/lessons.js" defer></script>
+  <script src="js/views/kaiwa.js" defer></script>
+  <script src="js/views/review.js" defer></script>
+  <script src="js/views/vocabulary.js" defer></script>
+  <script src="js/app.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Studio Navigation Bar (Option B) -->
+    <header class="studio-header">
+      <div class="studio-header-inner">
+        <a class="brand" href="#" data-view="home" aria-label="Irodori Note - Trang chủ">
+          <span class="brand-mark">い</span>
+          <span class="brand-text"><strong>irodori<span class="brand-dot">.</span></strong><small>STUDY NOTE</small></span>
+        </a>
+
+        <nav class="studio-nav" aria-label="Điều hướng chính">
+          <button class="nav-item active" data-view="home">Tổng quan</button>
+          <button class="nav-item" data-view="review">Luyện tập <span class="nav-count" id="due-count">0</span></button>
+          <button class="nav-item" data-view="lessons">Bài học <span class="nav-count muted">18</span></button>
+          <button class="nav-item" data-view="kaiwa">Kaiwa</button>
+          <button class="nav-item" data-view="vocabulary">Sổ từ vựng</button>
+        </nav>
+
+        <div class="top-actions">
+          <a class="settings-chip" href="index.html" aria-label="Quay lại chọn sách" title="Chọn sách khác">
+            <span aria-hidden="true">⇦</span><span class="settings-chip-label">Đổi sách</span>
+          </a>
+          <div class="streak-chip" title="Chuỗi ngày học liên tiếp"><span>✦</span><b id="streak-count">0</b><small>ngày liên tục</small></div>
+          <button class="settings-chip" type="button" data-action="open-settings" aria-label="Cài đặt và sao lưu">
+            <span aria-hidden="true">⚙</span><span class="settings-chip-label">Cài đặt &amp; Sao lưu</span>
+          </button>
+          <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Bật giao diện tối" aria-pressed="false">
+            <span class="theme-toggle-icon" aria-hidden="true">☾</span>
+            <span class="theme-toggle-label">Tối</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="main">
+      <!-- Hidden breadcrumb target kept for JS compatibility -->
+      <span id="page-crumb" class="sr-only">Tổng quan</span>
+
+      <!-- ==================== HOME VIEW (BENTO STUDIO) ==================== -->
+      <section class="view active" id="view-home">
+        <div class="welcome-row">
+          <div class="welcome-title-wrap">
+            <h1>Chào bạn, <em>おかえり。</em></h1>
+            <p class="welcome-sub"><span id="today-label">HÔM NAY</span> · Irodori Sơ cấp 2 · Phiên học cá nhân</p>
+          </div>
+          <div class="daily-badge">
+            <b>少しずつ、確実に。</b>
+            <span class="daily-sep" aria-hidden="true">|</span>
+            <small>Từng chút một, thật vững vàng.</small>
+          </div>
+        </div>
+
+        <!-- Bento Row 1: Hero (7 cols) + 2x2 Stats (5 cols) -->
+        <div class="bento-row-1">
+          <article class="hero-card">
+            <div class="hero-top">
+              <div class="hero-copy">
+                <div class="hero-kicker"><span class="live-dot"></span> LỘ TRÌNH CỦA BẠN · SƠ CẤP 2</div>
+                <h2>Học đều đặn,<br>tiến bộ mỗi ngày.</h2>
+                <p>Ôn thẻ SRS 4 cấp độ, làm trắc nghiệm, luyện gõ tiếng Nhật và nghe hội thoại Kaiwa offline ngay trong app.</p>
+              </div>
+              <div class="studio-mark" aria-hidden="true">いろ</div>
+            </div>
+
+            <div class="hero-footer">
+              <div class="hero-progress-wrap">
+                <div class="hero-progress-meta">
+                  <span>Giáo trình PDF ngoại tuyến</span>
+                  <b id="lesson-progress-label">0 / 18 bài đã học</b>
+                </div>
+                <div class="hero-progress"><span id="lesson-progress-bar"></span></div>
+              </div>
+              <div class="hero-actions">
+                <button class="button button-vermilion" data-action="start-review">Bắt đầu ôn tập <span>→</span></button>
+                <button class="button button-hero-ghost" data-action="start-quiz">Trắc nghiệm nhanh</button>
+                <button class="button button-hero-ghost" data-action="open-book">📖 Mở giáo trình</button>
+              </div>
+            </div>
+          </article>
+
+          <div class="stats-grid">
+            <article class="stat-card">
+              <div class="stat-top"><span class="stat-trend">KHO TỪ VỰNG</span><span class="stat-icon ink">あ</span></div>
+              <div class="stat-body">
+                <b class="stat-number" id="stat-words">0</b>
+                <span class="stat-label">từ trong kho học</span>
+              </div>
+            </article>
+            <article class="stat-card">
+              <div class="stat-top"><span class="stat-trend">GHI NHỚ</span><span class="stat-icon jade">✓</span></div>
+              <div class="stat-body">
+                <b class="stat-number jade-text" id="stat-known">0</b>
+                <span class="stat-label">từ đã nhớ</span>
+              </div>
+            </article>
+            <article class="stat-card">
+              <div class="stat-top"><span class="stat-trend">THÀNH THẠO</span><span class="stat-icon teal">★</span></div>
+              <div class="stat-body">
+                <b class="stat-number" id="stat-mastered">0</b>
+                <span class="stat-label">từ thành thạo (3+ lần)</span>
+              </div>
+            </article>
+            <article class="stat-card stat-card-alert">
+              <div class="stat-top"><span class="stat-trend">CẦN ÔN</span><span class="stat-icon vermilion">◷</span></div>
+              <div class="stat-body">
+                <b class="stat-number vermilion-text" id="stat-due">0</b>
+                <span class="stat-label">từ cần ôn lại hôm nay</span>
+              </div>
+            </article>
+          </div>
+        </div>
+
+        <!-- Bento Row 2: Daily Goal + 7-Day Chart (4 cols) | Quick Modes (4 cols) | Suggested Lessons (4 cols) -->
+        <div class="bento-row-2">
+          <article class="bento-card">
+            <div class="widget-head">
+              <div>
+                <p class="eyebrow">MỤC TIÊU HÔM NAY</p>
+                <h3 id="daily-goal-label">0 / 15 lượt</h3>
+              </div>
+              <span class="goal-pct-pill" id="daily-goal-pct">0%</span>
+            </div>
+            <div class="goal-progress"><span id="daily-goal-bar"></span></div>
+            <p class="widget-sub" id="daily-goal-sub">Hãy bắt đầu phiên ôn tập đầu tiên trong ngày.</p>
+
+            <div class="activity-section">
+              <div class="activity-head">
+                <h4>Nhịp độ 7 ngày qua</h4>
+                <button class="text-button" type="button" data-action="open-settings">Chỉnh mục tiêu ↗</button>
+              </div>
+              <div class="weekly-activity" id="weekly-activity"></div>
+            </div>
+          </article>
+
+          <article class="bento-card">
+            <div class="widget-head">
+              <div>
+                <p class="eyebrow">NHỊP HỌC HẰNG NGÀY</p>
+                <h3>Kế hoạch hôm nay</h3>
+              </div>
+              <button class="text-button" data-view="review">Luyện tập ↗</button>
+            </div>
+            <div class="plan-grid">
+              <button class="plan-card" data-action="start-review"><span class="plan-icon plan-a">あ</span><span class="plan-copy"><b>Thẻ ghi nhớ SRS</b><small>4 cấp độ &amp; phím tắt</small></span><span class="plan-arrow">→</span></button>
+              <button class="plan-card" data-action="start-quiz"><span class="plan-icon plan-b">問</span><span class="plan-copy"><b>Trắc nghiệm từ vựng</b><small>Nhật ↔ Việt phản xạ nhanh</small></span><span class="plan-arrow">→</span></button>
+              <button class="plan-card" data-action="start-typing"><span class="plan-icon plan-c">書</span><span class="plan-copy"><b>Luyện gõ tiếng Nhật</b><small>Nhớ mặt chữ &amp; cách đọc</small></span><span class="plan-arrow">→</span></button>
+              <button class="plan-card" data-view="kaiwa"><span class="plan-icon plan-d">会</span><span class="plan-copy"><b>Luyện Kaiwa</b><small>Audio chỉnh tốc độ &amp; PDF</small></span><span class="plan-arrow">→</span></button>
+            </div>
+          </article>
+
+          <article class="bento-card">
+            <div class="widget-head">
+              <div>
+                <p class="eyebrow">TIẾP TỤC HÀNH TRÌNH</p>
+                <h3>Bài học gợi ý</h3>
+              </div>
+              <button class="text-button" data-view="lessons">Tất cả 18 bài ↗</button>
+            </div>
+            <div class="lesson-preview" id="lesson-preview"></div>
+          </article>
+        </div>
+
+        <footer class="footer-note">Giáo trình và âm thanh được lưu sẵn để bạn học offline ngay trong app.</footer>
+      </section>
+
+      <!-- ==================== LESSONS VIEW ==================== -->
+      <section class="view" id="view-lessons">
+        <div class="page-intro">
+          <p class="eyebrow">GIÁO TRÌNH IRODORI SƠ CẤP 2</p>
+          <h1>Bài học <em>của bạn.</em></h1>
+          <p>Học từ vựng mở rộng, xem ngữ pháp trọng tâm, luyện Kaiwa và đọc giáo trình trực tiếp.</p>
+          <button class="official-edition-link" type="button" data-action="open-book">📖 Đọc giáo trình Sơ cấp 2 · 2026</button>
+        </div>
+        <div class="filter-row">
+          <div class="filter-pills" id="topic-filters"></div>
+          <span class="result-count" id="lesson-result-count"></span>
+        </div>
+        <div class="lesson-grid" id="lesson-grid"></div>
+        <footer class="footer-note">Tài liệu và âm thanh đã được lưu trên thiết bị; app không cần kết nối Internet để học.</footer>
+      </section>
+
+      <!-- ==================== KAIWA VIEW ==================== -->
+      <section class="view" id="view-kaiwa">
+        <div class="page-intro">
+          <p class="eyebrow">HỘI THOẠI TIẾNG NHẬT</p>
+          <h1>Luyện <em>Kaiwa.</em></h1>
+          <p>Nghe hội thoại chính thức của từng bài (1–2 đoạn Kaiwa/bài theo giáo trình Irodori Sơ cấp 2), chỉnh tốc độ để shadowing và đối chiếu đúng trang lời thoại gốc.</p>
+          <div class="speed-bar" role="group" aria-label="Tốc độ phát âm thanh Kaiwa">
+            <span>Tốc độ nghe:</span>
+            <button type="button" class="filter-pill" data-kaiwa-speed="0.75">0.75×</button>
+            <button type="button" class="filter-pill selected" data-kaiwa-speed="1">1.0×</button>
+            <button type="button" class="filter-pill" data-kaiwa-speed="1.25">1.25×</button>
+          </div>
+        </div>
+        <div class="filter-row">
+          <div class="filter-pills" id="kaiwa-topic-filters"></div>
+          <span class="result-count" id="kaiwa-result-count"></span>
+        </div>
+        <div class="kaiwa-grid" id="kaiwa-grid"></div>
+        <footer class="footer-note">Âm thanh: Japan Foundation · Irodori Sơ cấp 2. Bản lưu này dành cho việc học cá nhân.</footer>
+      </section>
+
+      <!-- ==================== REVIEW & PRACTICE VIEW ==================== -->
+      <section class="view" id="view-review">
+        <div class="page-intro review-intro">
+          <p class="eyebrow">TRUNG TÂM LUYỆN TẬP</p>
+          <h1>Nhớ từ, <em>nhớ lâu.</em></h1>
+          <p>Chọn phạm vi bài học rồi luyện với thẻ SRS, trắc nghiệm, gõ từ hoặc nghe thụ động.</p>
+        </div>
+
+        <div class="review-header-bar">
+          <div class="review-scope-inline">
+            <label for="review-lesson-filter">PHẠM VI</label>
+            <select id="review-lesson-filter" aria-label="Chọn phạm vi ôn tập"></select>
+            <button class="button button-primary" id="start-selected-review" type="button">Bắt đầu <span>→</span></button>
+            <span class="scope-badge" id="review-scope-count" aria-live="polite"></span>
+          </div>
+          <div class="mode-tabs" role="tablist" aria-label="Chế độ luyện tập">
+            <button type="button" class="mode-tab selected" role="tab" aria-selected="true" data-review-mode="flashcard">↻ Thẻ SRS</button>
+            <button type="button" class="mode-tab" role="tab" aria-selected="false" data-review-mode="quiz">問 Trắc nghiệm</button>
+            <button type="button" class="mode-tab" role="tab" aria-selected="false" data-review-mode="typing">書 Luyện gõ</button>
+            <button type="button" class="mode-tab" role="tab" aria-selected="false" data-review-mode="listening">♫ Luyện nghe</button>
+          </div>
+        </div>
+
+        <!-- PANEL 1: FLASHCARD SRS -->
+        <div class="review-panel" id="panel-flashcard">
+          <div class="review-layout" id="flashcard-stage">
+            <div class="review-main">
+              <div class="session-bar">
+                <span class="session-label"><span class="live-dot"></span> PHIÊN THẺ SRS</span>
+                <div class="card-toggles">
+                  <button type="button" class="mini-pill selected" id="toggle-kana">Hiện cách đọc</button>
+                  <button type="button" class="mini-pill" id="toggle-reverse">Nhật → Việt</button>
+                </div>
+                <span id="card-position">0 / 0</span>
+              </div>
+
+              <div class="flashcard" id="flashcard">
+                <div class="flashcard-top">
+                  <span class="lesson-tag" id="card-lesson">IRODORI</span>
+                  <div class="flashcard-top-actions">
+                    <button type="button" class="star-btn" id="star-card" aria-label="Đánh dấu từ quan trọng">☆</button>
+                    <button type="button" class="sound-button" id="speak-card" aria-label="Nghe phát âm">🔊 <span>Nghe</span></button>
+                  </div>
+                </div>
+                <div class="card-word">
+                  <span class="word-reading" id="card-reading"></span>
+                  <h2 id="card-word">Chọn phạm vi để bắt đầu</h2>
+                  <p id="card-kind"></p>
+                </div>
+                <div class="card-divider"></div>
+                <div class="card-meaning">
+                  <span id="card-meaning-label">NGHĨA TIẾNG VIỆT</span>
+                  <b id="card-meaning">Bấm vào thẻ để hiện nghĩa</b>
+                </div>
+                <button type="button" class="reveal-button" id="reveal-card">Hiện nghĩa <span>↓</span></button>
+              </div>
+
+              <div class="srs-rating-grid">
+                <button type="button" class="srs-btn srs-again" data-rate="again"><b>Quên</b><small id="rate-again-hint">Hôm nay</small><kbd>1</kbd></button>
+                <button type="button" class="srs-btn srs-hard" data-rate="hard"><b>Khó</b><small id="rate-hard-hint">1 ngày</small><kbd>2</kbd></button>
+                <button type="button" class="srs-btn srs-good" data-rate="good"><b>Nhớ</b><small id="rate-good-hint">3 ngày</small><kbd>3</kbd></button>
+                <button type="button" class="srs-btn srs-easy" data-rate="easy"><b>Dễ</b><small id="rate-easy-hint">4 ngày</small><kbd>4</kbd></button>
+              </div>
+              <p class="shortcut-hint">Phím tắt: <kbd>Space</kbd> lật thẻ · <kbd>1</kbd>–<kbd>4</kbd> đánh giá · <kbd>S</kbd> nghe · <kbd>F</kbd> đánh dấu ★</p>
+            </div>
+
+            <aside class="review-side">
+              <div class="side-card">
+                <div class="side-card-head"><span class="side-card-icon">◉</span><div><b>Tiến độ phiên</b><small>Lặp lại ngắt quãng SRS</small></div></div>
+                <div class="session-progress">
+                  <div class="progress-ring"><span id="session-done">0</span><small>đã ôn</small></div>
+                  <div><b id="session-remaining">0 từ còn lại</b><small>trong phiên này</small></div>
+                </div>
+                <div class="side-progress"><span id="session-progress-bar"></span></div>
+                <p class="side-tip">Mẹo: Tắt "Hiện cách đọc" để tự kiểm tra mặt chữ Kanji, hoặc bật "Việt → Nhật" để luyện phản xạ nói.</p>
+              </div>
+            </aside>
+          </div>
+
+          <div class="review-empty hidden" id="review-empty">
+            <span>✳</span>
+            <h3>Chưa có từ trong phiên</h3>
+            <p>Hãy bấm "Bắt đầu" với phạm vi đã chọn, hoặc mở sổ từ vựng để thêm từ mới.</p>
+            <div class="empty-actions">
+              <button class="button button-primary" type="button" data-action="start-review">Ôn tất cả từ →</button>
+              <button class="button button-outline" type="button" data-view="vocabulary">Mở sổ từ vựng</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- PANEL 2: MULTIPLE CHOICE QUIZ -->
+        <div class="review-panel hidden" id="panel-quiz">
+          <div class="practice-card" id="quiz-box">
+            <div class="practice-top">
+              <span class="session-label" id="quiz-progress">Câu 1 / 15</span>
+              <div class="practice-controls-inline">
+                <select id="quiz-direction" aria-label="Chiều trắc nghiệm">
+                  <option value="jp-vi">Tiếng Nhật → Tiếng Việt</option>
+                  <option value="vi-jp">Tiếng Việt → Tiếng Nhật</option>
+                </select>
+                <span class="score-pill" id="quiz-score-badge">Đúng: 0</span>
+              </div>
+            </div>
+            <div class="quiz-prompt">
+              <p class="eyebrow" id="quiz-prompt-eyebrow">CHỌN ĐÁP ÁN ĐÚNG</p>
+              <h2 id="quiz-prompt-word">—</h2>
+              <p class="quiz-prompt-reading" id="quiz-prompt-reading"></p>
+              <button type="button" class="sound-button" id="quiz-speak-btn">🔊 <span>Nghe phát âm</span></button>
+            </div>
+            <div class="quiz-options-grid" id="quiz-options"></div>
+            <p class="quiz-feedback" id="quiz-feedback" aria-live="polite"></p>
+            <div class="practice-footer">
+              <button type="button" class="button button-primary hidden" id="quiz-next-btn">Câu tiếp theo <span>→</span></button>
+            </div>
+          </div>
+          <div class="review-empty hidden" id="quiz-summary">
+            <span>✨</span>
+            <h3>Hoàn thành bài trắc nghiệm!</h3>
+            <p>Điểm số của bạn: <strong id="quiz-final-score">0 / 0</strong></p>
+            <button type="button" class="button button-primary" id="quiz-restart-btn">Làm lượt mới <span>→</span></button>
+          </div>
+        </div>
+
+        <!-- PANEL 3: TYPING PRACTICE -->
+        <div class="review-panel hidden" id="panel-typing">
+          <div class="practice-card" id="typing-box">
+            <div class="practice-top">
+              <span class="session-label" id="typing-progress">Câu 1 / 12</span>
+              <span class="score-pill" id="typing-score-badge">Đúng: 0</span>
+            </div>
+            <div class="quiz-prompt">
+              <p class="eyebrow" id="typing-lesson-tag">LUYỆN GÕ KANA / KANJI</p>
+              <h2 id="typing-meaning">—</h2>
+              <p class="typing-hint" id="typing-hint-text"></p>
+            </div>
+            <form id="typing-form" class="typing-form">
+              <input id="typing-input" type="text" autocomplete="off" spellcheck="false" placeholder="Nhập hiragana, katakana hoặc kanji (VD: りょこう)..." aria-label="Nhập từ tiếng Nhật">
+              <div class="typing-actions">
+                <button type="button" class="button button-outline" id="typing-hint-btn">💡 Gợi ý</button>
+                <button type="button" class="button button-outline" id="typing-skip-btn">Bỏ qua</button>
+                <button type="submit" class="button button-primary" id="typing-check-btn">Kiểm tra <span>✓</span></button>
+                <button type="button" class="button button-primary hidden" id="typing-next-btn">Câu tiếp theo <span>→</span></button>
+              </div>
+            </form>
+            <p class="quiz-feedback" id="typing-feedback" aria-live="polite"></p>
+          </div>
+          <div class="review-empty hidden" id="typing-summary">
+            <span>✨</span>
+            <h3>Hoàn thành luyện gõ!</h3>
+            <p>Kết quả: <strong id="typing-final-score">0 / 0</strong></p>
+            <button type="button" class="button button-primary" id="typing-restart-btn">Luyện lượt mới <span>→</span></button>
+          </div>
+        </div>
+
+        <!-- PANEL 4: LISTENING & PACED AUDIO -->
+        <div class="review-panel hidden" id="panel-listening">
+          <div class="listening-layout">
+            <section class="practice-card">
+              <div class="practice-top">
+                <div><p class="eyebrow">NGHE HIỂU TỪ VỰNG</p><h3>Nghe và chọn nghĩa</h3></div>
+                <span class="score-pill" id="listen-streak">Chuỗi đúng: 0</span>
+              </div>
+              <p class="widget-sub">Hệ thống đọc 1 từ trong phạm vi đã chọn. Hãy nghe kỹ và chọn nghĩa đúng.</p>
+              <div class="listen-actions-row">
+                <button type="button" class="button button-primary" id="start-listening">Câu nghe mới <span>→</span></button>
+                <button type="button" class="button button-outline" id="play-question">▶ Nghe lại</button>
+              </div>
+              <div class="listen-question hidden" id="listen-question">
+                <div class="listen-options" id="listen-options"></div>
+                <p class="listen-feedback" id="listen-feedback" aria-live="polite"></p>
+              </div>
+            </section>
+
+            <section class="practice-card read-aloud-panel">
+              <div class="practice-top">
+                <div>
+                  <p class="eyebrow">GIỌNG AI · PHÁT NỀN &amp; NGHE KHI NGỦ</p>
+                  <h3>Nghe từ vựng theo nhịp</h3>
+                </div>
+                <span class="ai-voice-badge" title="Giọng AI Neural Nhật (Nanami) &amp; Việt (Hoài My)">✦ AI Voice</span>
+              </div>
+              <p class="widget-sub">Ghép sẵn thành 1 bản audio liền mạch bằng giọng AI tự nhiên — hỗ trợ <strong>tắt màn hình iPhone vẫn phát nền</strong> và <strong>lặp lại liên tục</strong> khi ngủ.</p>
+              <div class="paced-now-playing hidden" id="paced-now-playing">
+                <small id="paced-word-kana"></small>
+                <b id="paced-word-jp"></b>
+                <span id="paced-word-vi"></span>
+              </div>
+              <div class="paced-audio-wrap hidden" id="paced-audio-wrap">
+                <audio id="paced-audio-player" controls playsinline></audio>
+                <div class="sleep-countdown hidden" id="sleep-countdown">🌙 Tự tắt sau: <b id="sleep-countdown-val"></b></div>
+              </div>
+              <div class="read-aloud-controls">
+                <label for="read-aloud-delay">Nghỉ nhớ nghĩa
+                  <select id="read-aloud-delay">
+                    <option value="2">2 giây</option>
+                    <option value="3">3 giây</option>
+                    <option value="5" selected>5 giây</option>
+                    <option value="8">8 giây</option>
+                    <option value="12">12 giây</option>
+                  </select>
+                </label>
+                <label for="read-aloud-repeat-ja">Đọc tiếng Nhật
+                  <select id="read-aloud-repeat-ja">
+                    <option value="1" selected>1 lần / từ</option>
+                    <option value="2">2 lần / từ</option>
+                  </select>
+                </label>
+                <label for="read-aloud-speed">Tốc độ
+                  <select id="read-aloud-speed">
+                    <option value="0.75">0.75× (chậm)</option>
+                    <option value="0.9">0.9× (vừa)</option>
+                    <option value="1" selected>1.0× (chuẩn)</option>
+                    <option value="1.15">1.15× (nhanh)</option>
+                  </select>
+                </label>
+                <label for="read-aloud-sleep">Hẹn giờ ngủ
+                  <select id="read-aloud-sleep">
+                    <option value="0" selected>Không hẹn</option>
+                    <option value="15">15 phút</option>
+                    <option value="30">30 phút</option>
+                    <option value="45">45 phút</option>
+                    <option value="60">60 phút</option>
+                  </select>
+                </label>
+              </div>
+              <div class="read-aloud-toggles">
+                <label class="read-aloud-check">
+                  <input id="read-aloud-vietnamese" type="checkbox" checked>
+                  <span>Đọc nghĩa tiếng Việt (giọng AI tự nhiên)</span>
+                </label>
+                <label class="read-aloud-check">
+                  <input id="read-aloud-loop" type="checkbox" checked>
+                  <span>🔁 Lặp lại liên tục (nghe khi tắt màn hình)</span>
+                </label>
+              </div>
+              <div class="read-aloud-buttons">
+                <button type="button" class="button button-vermilion" id="read-aloud-start">▶ Bắt đầu nghe nền</button>
+                <button type="button" class="button button-outline" id="read-aloud-pause" disabled>⏸ Tạm dừng</button>
+                <button type="button" class="button button-outline" id="read-aloud-stop" disabled>■ Dừng</button>
+              </div>
+              <progress id="read-aloud-progress" max="1" value="0"></progress>
+              <p class="read-aloud-status" id="read-aloud-status" role="status" aria-live="polite">Chọn bài ở thanh "Phạm vi" phía trên rồi bấm Bắt đầu nghe nền.</p>
+            </section>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== VOCABULARY VIEW ==================== -->
+      <section class="view" id="view-vocabulary">
+        <div class="page-intro vocab-intro">
+          <p class="eyebrow">TRA CỨU VÀ QUẢN LÝ TỪ</p>
+          <h1>Sổ từ <em>vựng.</em></h1>
+          <p>Tìm kiếm toàn bộ từ vựng, đánh dấu từ quan trọng ★, thêm hoặc chỉnh sửa từ cá nhân.</p>
+        </div>
+        <div class="vocab-toolbar">
+          <label class="search-box"><span>⌕</span><input id="vocab-search" type="search" placeholder="Tìm từ tiếng Nhật, kana hoặc nghĩa..." aria-label="Tìm từ"></label>
+          <select id="vocab-lesson-filter" aria-label="Lọc theo bài học"><option value="all">Tất cả bài</option></select>
+          <select id="vocab-filter" aria-label="Lọc theo trạng thái">
+            <option value="all">Mọi trạng thái</option>
+            <option value="due">Cần ôn hôm nay</option>
+            <option value="known">Đã ghi nhớ</option>
+            <option value="favorites">Đã đánh dấu ★</option>
+            <option value="custom">Từ của tôi</option>
+          </select>
+          <button type="button" class="button button-outline" id="review-vocab-results">Ôn thẻ</button>
+          <button type="button" class="button button-outline" id="quiz-vocab-results">Trắc nghiệm</button>
+          <button type="button" class="button button-primary" id="open-add-word">＋ <span>Thêm từ</span></button>
+        </div>
+        <p class="vocab-result-count" id="vocab-result-count" aria-live="polite"></p>
+        <div class="vocab-table-wrap">
+          <table class="vocab-table">
+            <thead>
+              <tr>
+                <th style="width:42px">★</th>
+                <th>TỪ VỰNG</th>
+                <th>NGHĨA &amp; TỪ LOẠI</th>
+                <th>BÀI HỌC</th>
+                <th>TRẠNG THÁI</th>
+                <th style="text-align:right">THAO TÁC</th>
+              </tr>
+            </thead>
+            <tbody id="vocab-table-body"></tbody>
+          </table>
+          <div class="table-empty hidden" id="vocab-empty">Không tìm thấy từ phù hợp.</div>
+        </div>
+        <p class="data-note">Từ vựng mở rộng và ngữ pháp trọng tâm được biên soạn theo chủ đề từng bài Irodori Sơ cấp 2 để hỗ trợ tự học.</p>
+      </section>
+    </main>
+
+    <nav class="mobile-nav" aria-label="Điều hướng trên điện thoại">
+      <button class="nav-item mobile-nav-item active" data-view="home"><span class="nav-icon">⌂</span><span>Tổng quan</span></button>
+      <button class="nav-item mobile-nav-item" data-view="review"><span class="nav-icon">↻</span><span>Luyện tập</span></button>
+      <button class="nav-item mobile-nav-item" data-view="lessons"><span class="nav-icon">▤</span><span>Bài học</span></button>
+      <button class="nav-item mobile-nav-item" data-view="kaiwa"><span class="nav-icon">会</span><span>Kaiwa</span></button>
+      <button class="nav-item mobile-nav-item" data-view="vocabulary"><span class="nav-icon">あ</span><span>Từ vựng</span></button>
+    </nav>
+  </div>
+
+  <!-- ==================== DIALOGS ==================== -->
+  <dialog class="book-dialog" id="book-dialog" closedby="any" aria-label="Giáo trình Irodori Sơ cấp 2">
+    <div class="book-dialog-head">
+      <div><p class="eyebrow">TÀI LIỆU HỌC OFFLINE</p><h2>Irodori Sơ cấp 2 <em>· 2026</em></h2></div>
+      <button class="dialog-close" type="button" id="close-book" aria-label="Đóng giáo trình">×</button>
+    </div>
+    <iframe id="book-frame" title="Giáo trình Irodori Sơ cấp 2 bản 2026" loading="lazy"></iframe>
+  </dialog>
+
+  <dialog class="book-dialog dialogue-dialog" id="dialogue-dialog" closedby="any" aria-labelledby="dialogue-title">
+    <div class="book-dialog-head">
+      <div><p class="eyebrow">KAIWA · NGHE VÀ ĐỌC</p><h2 id="dialogue-title">Hội thoại</h2></div>
+      <button class="dialog-close" type="button" id="close-dialogue" aria-label="Đóng hội thoại">×</button>
+    </div>
+    <div class="dialogue-audio-list" id="dialogue-audio-list"></div>
+    <nav class="dialogue-page-tabs" id="dialogue-page-tabs" aria-label="Chọn trang lời thoại"></nav>
+    <iframe id="dialogue-frame" title="Lời thoại Kaiwa trong giáo trình offline" loading="lazy"></iframe>
+  </dialog>
+
+  <dialog class="word-dialog" id="word-dialog" closedby="any" aria-labelledby="word-dialog-title">
+    <form id="add-word-form" method="dialog">
+      <button class="dialog-close" type="button" id="close-dialog" aria-label="Đóng">×</button>
+      <p class="eyebrow">SỔ TAY CÁ NHÂN</p>
+      <h2 id="word-dialog-title">Thêm từ <em>mới.</em></h2>
+      <p class="dialog-sub">Tự tạo và quản lý bộ từ vựng của riêng bạn.</p>
+      <label>Từ tiếng Nhật<input name="word" required maxlength="60" placeholder="VD: 旅行"></label>
+      <label>Cách đọc (kana)<input name="reading" required maxlength="60" placeholder="VD: りょこう"></label>
+      <label>Nghĩa tiếng Việt<input name="meaning" required maxlength="120" placeholder="VD: du lịch"></label>
+      <div class="dialog-row-2">
+        <label>Từ loại
+          <select name="kind">
+            <option value="Danh từ">Danh từ</option>
+            <option value="Động từ">Động từ</option>
+            <option value="Tính từ">Tính từ</option>
+            <option value="Trạng từ">Trạng từ</option>
+            <option value="Cụm từ">Cụm từ</option>
+            <option value="Từ cá nhân" selected>Từ cá nhân</option>
+          </select>
+        </label>
+        <label>Gắn với bài<select name="lesson" id="add-word-lesson"></select></label>
+      </div>
+      <div class="dialog-actions">
+        <button class="button button-outline" type="button" id="cancel-dialog">Hủy</button>
+        <button class="button button-primary" id="word-dialog-submit" type="submit">Lưu từ <span>✓</span></button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog class="word-dialog" id="settings-dialog" closedby="any" aria-label="Cài đặt học tập">
+    <form id="settings-form" method="dialog">
+      <button class="dialog-close" type="button" id="close-settings" aria-label="Đóng">×</button>
+      <p class="eyebrow">TÙY CHỈNH &amp; DỮ LIỆU</p>
+      <h2>Cài đặt <em>học tập.</em></h2>
+      <p class="dialog-sub">Điều chỉnh mục tiêu mỗi ngày, tốc độ giọng đọc và sao lưu tiến độ.</p>
+      <label>Mục tiêu số lượt ôn mỗi ngày
+        <input id="setting-daily-goal" type="number" min="5" max="200" step="5" value="15">
+      </label>
+      <label>Tốc độ đọc từ vựng (TTS)
+        <select id="setting-speech-rate">
+          <option value="0.75">Chậm (0.75×)</option>
+          <option value="0.9">Vừa phải (0.9×)</option>
+          <option value="1">Tự nhiên (1.0×)</option>
+          <option value="1.15">Nhanh (1.15×)</option>
+        </select>
+      </label>
+      <div class="backup-box">
+        <p class="eyebrow">SAO LƯU &amp; KHÔI PHỤC</p>
+        <p class="backup-note">Tải tệp JSON để lưu lại toàn bộ tiến độ SRS, từ đánh dấu và từ cá nhân của bạn.</p>
+        <div class="backup-actions">
+          <button type="button" class="button button-outline" id="btn-export-backup">⬇ Xuất sao lưu</button>
+          <button type="button" class="button button-outline" id="btn-import-backup">⬆ Khôi phục JSON</button>
+          <input type="file" id="import-backup-file" accept=".json,application/json" class="hidden">
+        </div>
+      </div>
+      <div class="dialog-actions">
+        <button class="button button-primary" type="submit">Lưu cài đặt <span>✓</span></button>
+      </div>
+    </form>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>

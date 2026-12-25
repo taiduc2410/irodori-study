@@ -1,0 +1,430 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f6f8">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Soumatome N3">
+  <link rel="icon" type="image/svg+xml" href="assets/icons/icon.svg">
+  <link rel="icon" type="image/png" sizes="192x192" href="assets/icons/icon-192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/icons/apple-touch-icon.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <title>Soumatome N3 — Từ vựng, Ngữ pháp &amp; Trắc nghiệm giải thích lỗi sai</title>
+  <link rel="stylesheet" href="styles/tokens.css">
+  <link rel="stylesheet" href="styles/app.css">
+  <link rel="stylesheet" href="styles/books.css">
+  <script>try{var t=localStorage.getItem("irodori-theme-v1");if(t==="dark"||t==="light")document.documentElement.dataset.theme=t}catch(e){}</script>
+  <script src="data/vocab-audio.js?v=2" defer></script>
+  <script src="data/soumatome-n3-grammar-1.js" defer></script>
+  <script src="data/soumatome-n3-grammar-2.js" defer></script>
+  <script src="data/soumatome-n3-vocab-1.js" defer></script>
+  <script src="data/soumatome-n3-vocab-2.js" defer></script>
+  <script src="js/book-common.js" defer></script>
+  <script src="js/soumatome-app.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="studio-header">
+      <div class="studio-header-inner">
+        <a class="brand" href="#overview" data-view="overview" aria-label="Soumatome N3 - Tổng quan">
+          <span class="brand-mark mark-soumatome">総</span>
+          <span class="brand-text"><strong>soumatome<span class="brand-dot">.</span></strong><small>N3 · TỪ VỰNG &amp; NGỮ PHÁP</small></span>
+        </a>
+
+        <nav class="studio-nav" aria-label="Điều hướng Soumatome">
+          <button class="nav-item active" type="button" data-view="overview">Tổng quan</button>
+          <button class="nav-item" type="button" data-view="grammar">Ngữ pháp <span class="nav-count" id="nav-grammar-count">90</span></button>
+          <button class="nav-item" type="button" data-view="vocab">Từ vựng <span class="nav-count" id="nav-vocab-count">360</span></button>
+          <button class="nav-item" type="button" data-view="flashcard">Ôn thẻ</button>
+          <button class="nav-item" type="button" data-view="quiz">Trắc nghiệm <span class="nav-count" id="nav-wrong-badge" title="Số câu trong Sổ câu sai">0</span></button>
+        </nav>
+
+        <div class="top-actions">
+          <a class="settings-chip" href="index.html" aria-label="Quay về màn hình chọn sách" title="Quay về chọn sách">
+            <span aria-hidden="true">⇦</span><span class="settings-chip-label">Đổi sách</span>
+          </a>
+          <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Bật giao diện tối" aria-pressed="false">
+            <span class="theme-toggle-icon" aria-hidden="true">☾</span>
+            <span class="theme-toggle-label">Tối</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="main">
+      <!-- ==================== 1. OVERVIEW VIEW ==================== -->
+      <section class="view active" id="view-overview">
+        <div class="welcome-row">
+          <div class="welcome-title-wrap">
+            <h1>Soumatome <em>N3.</em></h1>
+            <p class="welcome-sub">日本語総まとめ · Lộ trình 6 tuần Từ vựng &amp; Ngữ pháp kèm bài tập giải thích chi tiết lỗi sai</p>
+          </div>
+          <div class="daily-badge">
+            <b>6週間で総整理。</b>
+            <span class="daily-sep" aria-hidden="true">|</span>
+            <small>Hệ thống hóa kiến thức N3 theo từng ngày.</small>
+          </div>
+        </div>
+
+        <div class="bento-row-1">
+          <article class="hero-card hero-soumatome">
+            <div class="hero-top">
+              <div class="hero-copy">
+                <div class="hero-kicker"><span class="live-dot"></span> LỘ TRÌNH 30 NGÀY · TỪ VỰNG &amp; NGỮ PHÁP</div>
+                <h2>Học chắc bản chất,<br>hiểu rõ từng câu sai.</h2>
+                <p>Mỗi ngày gồm 3 mẫu ngữ pháp trọng tâm và 12 từ vựng theo chủ đề. Sau khi học, làm bài trắc nghiệm với giải thích cụ thể vì sao từng phương án đúng hoặc sai.</p>
+              </div>
+              <div class="studio-mark" aria-hidden="true">総</div>
+            </div>
+
+            <div class="hero-footer">
+              <div class="hero-progress-wrap">
+                <div class="hero-progress-meta">
+                  <span>Tiến độ lộ trình 6 tuần (30 ngày)</span>
+                  <b id="sm-days-progress-label">0 / 30 ngày hoàn thành</b>
+                </div>
+                <div class="hero-progress"><span id="sm-days-progress-bar"></span></div>
+              </div>
+              <div class="hero-actions">
+                <button class="button button-jade" type="button" id="btn-hero-quiz">Làm bài trắc nghiệm <span>→</span></button>
+                <button class="button button-hero-ghost" type="button" id="btn-hero-continue-grammar">Học tiếp Ngữ pháp</button>
+                <button class="button button-hero-ghost" type="button" id="btn-hero-flashcard">↻ Ôn thẻ Flashcard</button>
+              </div>
+            </div>
+          </article>
+
+          <div class="stats-grid">
+            <article class="stat-card">
+              <div class="stat-top"><span class="stat-trend">NGỮ PHÁP</span><span class="stat-icon jade">文</span></div>
+              <div class="stat-body">
+                <b class="stat-number jade-text" id="sm-stat-grammar">0 / 90</b>
+                <span class="stat-label">mẫu ngữ pháp đã thuộc</span>
+              </div>
+            </article>
+            <article class="stat-card">
+              <div class="stat-top"><span class="stat-trend">TỪ VỰNG</span><span class="stat-icon teal">語</span></div>
+              <div class="stat-body">
+                <b class="stat-number" id="sm-stat-vocab">0 / 360</b>
+                <span class="stat-label">từ vựng N3 đã nhớ</span>
+              </div>
+            </article>
+            <article class="stat-card">
+              <div class="stat-top"><span class="stat-trend">ĐỘ CHÍNH XÁC</span><span class="stat-icon ink">✓</span></div>
+              <div class="stat-body">
+                <b class="stat-number" id="sm-stat-acc">—</b>
+                <span class="stat-label" id="sm-stat-acc-sub">0 lượt trả lời trắc nghiệm</span>
+              </div>
+            </article>
+            <article class="stat-card stat-card-alert" style="cursor:pointer" id="card-review-wrong" title="Nhấn để ôn lại các câu từng làm sai">
+              <div class="stat-top"><span class="stat-trend">SỔ CÂU SAI</span><span class="stat-icon vermilion">問</span></div>
+              <div class="stat-body">
+                <b class="stat-number vermilion-text" id="sm-stat-wrong">0</b>
+                <span class="stat-label">câu sai cần làm lại ↗</span>
+              </div>
+            </article>
+          </div>
+        </div>
+
+        <div class="page-intro" style="padding-bottom:6px">
+          <p class="eyebrow">CHƯƠNG TRÌNH 6 TUẦN</p>
+          <h2 style="margin:0;font-size:22px">Lộ trình học theo tuần</h2>
+        </div>
+        <div class="week-overview-grid" id="sm-week-grid"></div>
+      </section>
+
+      <!-- ==================== 2. GRAMMAR VIEW ==================== -->
+      <section class="view" id="view-grammar">
+        <div class="page-intro">
+          <p class="eyebrow">SOUMATOME N3 · 文法 (NGỮ PHÁP)</p>
+          <h1>Ngữ pháp <em>trọng tâm.</em></h1>
+          <p>Học cấu trúc kết nối, sắc thái phân biệt giữa các mẫu dễ nhầm, nghe câu ví dụ và làm thử ngay 2 câu hỏi dưới mỗi mẫu ngữ pháp.</p>
+        </div>
+
+        <div class="toolbar-card">
+          <div class="toolbar-row">
+            <div class="filter-pills" id="grammar-week-pills" role="group" aria-label="Chọn tuần ngữ pháp"></div>
+            <span class="result-count" id="grammar-result-count"></span>
+          </div>
+          <div class="toolbar-row">
+            <label class="search-box" style="min-width:240px">
+              <span>⌕</span>
+              <input id="grammar-search" type="search" placeholder="Tìm mẫu câu (VD: ちゃう, うちに, わけ...), ý nghĩa, ví dụ..." aria-label="Tìm ngữ pháp">
+            </label>
+            <div class="toolbar-controls">
+              <select id="grammar-day-filter" aria-label="Lọc theo ngày">
+                <option value="all">Tất cả 5 ngày</option>
+                <option value="1">Ngày 1</option>
+                <option value="2">Ngày 2</option>
+                <option value="3">Ngày 3</option>
+                <option value="4">Ngày 4</option>
+                <option value="5">Ngày 5</option>
+              </select>
+              <select id="grammar-status-filter" aria-label="Lọc theo trạng thái">
+                <option value="all">Mọi trạng thái</option>
+                <option value="unlearned">Chưa thuộc</option>
+                <option value="learned">Đã thuộc ✓</option>
+                <option value="starred">Đánh dấu ★</option>
+              </select>
+              <button type="button" class="button button-jade" id="btn-quiz-filtered-grammar">問 Trắc nghiệm phạm vi này</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="grammar-list-container"></div>
+      </section>
+
+      <!-- ==================== 3. VOCABULARY VIEW ==================== -->
+      <section class="view" id="view-vocab">
+        <div class="page-intro">
+          <p class="eyebrow">SOUMATOME N3 · 語彙 (TỪ VỰNG)</p>
+          <h1>Từ vựng <em>theo chủ đề.</em></h1>
+          <p>360 từ vựng N3 thiết yếu chia thành 30 bài học hằng ngày, có phát âm tiếng Nhật (AI Audio &amp; Web Speech API) và câu ví dụ thực tế.</p>
+        </div>
+
+        <div class="toolbar-card">
+          <div class="toolbar-row">
+            <div class="filter-pills" id="vocab-week-pills" role="group" aria-label="Chọn tuần từ vựng"></div>
+            <span class="result-count" id="vocab-result-count-sm"></span>
+          </div>
+          <div class="toolbar-row">
+            <label class="search-box" style="min-width:240px">
+              <span>⌕</span>
+              <input id="sm-vocab-search" type="search" placeholder="Tìm chữ Hán, cách đọc kana hoặc nghĩa tiếng Việt..." aria-label="Tìm từ vựng">
+            </label>
+            <div class="toolbar-controls">
+              <select id="sm-vocab-day" aria-label="Lọc theo ngày">
+                <option value="all">Tất cả 5 ngày</option>
+                <option value="1">Ngày 1</option>
+                <option value="2">Ngày 2</option>
+                <option value="3">Ngày 3</option>
+                <option value="4">Ngày 4</option>
+                <option value="5">Ngày 5</option>
+              </select>
+              <select id="sm-vocab-kind" aria-label="Lọc theo từ loại">
+                <option value="all">Mọi từ loại</option>
+                <option value="Danh từ">Danh từ</option>
+                <option value="Động từ">Động từ</option>
+                <option value="Tính từ">Tính từ (い / な)</option>
+                <option value="Phó từ">Phó từ</option>
+                <option value="Katakana">Katakana</option>
+                <option value="Từ tượng thanh">Từ tượng thanh</option>
+              </select>
+              <select id="sm-vocab-status" aria-label="Lọc theo trạng thái">
+                <option value="all">Mọi trạng thái</option>
+                <option value="unlearned">Chưa nhớ</option>
+                <option value="learned">Đã nhớ ✓</option>
+                <option value="starred">Đánh dấu ★</option>
+              </select>
+              <button type="button" class="button button-outline" id="btn-fc-filtered-vocab">↻ Ôn thẻ</button>
+              <button type="button" class="button button-jade" id="btn-quiz-filtered-vocab">問 Trắc nghiệm</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="sm-vocab-container"></div>
+      </section>
+
+      <!-- ==================== 4. FLASHCARD VIEW ==================== -->
+      <section class="view" id="view-flashcard">
+        <div class="page-intro">
+          <p class="eyebrow">ÔN THẺ GHI NHỚ NHANH</p>
+          <h1>Flashcard <em>Từ vựng &amp; Ngữ pháp.</em></h1>
+          <p>Lật thẻ để tự kiểm tra trí nhớ. Những thẻ bạn bấm "Chưa nhớ" sẽ tự động quay lại trong phiên cho đến khi thuộc.</p>
+        </div>
+
+        <div class="review-header-bar">
+          <div class="review-scope-inline">
+            <label for="fc-type">LOẠI THẺ</label>
+            <select id="fc-type">
+              <option value="vocab">Từ vựng (360 từ)</option>
+              <option value="grammar">Ngữ pháp (90 mẫu)</option>
+            </select>
+            <select id="fc-week" aria-label="Chọn tuần ôn thẻ">
+              <option value="all">Tất cả 6 tuần</option>
+              <option value="1">Tuần 1</option>
+              <option value="2">Tuần 2</option>
+              <option value="3">Tuần 3</option>
+              <option value="4">Tuần 4</option>
+              <option value="5">Tuần 5</option>
+              <option value="6">Tuần 6</option>
+            </select>
+            <select id="fc-filter" aria-label="Trạng thái thẻ">
+              <option value="unlearned">Ưu tiên chưa thuộc</option>
+              <option value="all">Tất cả thẻ</option>
+              <option value="starred">Đánh dấu ★</option>
+            </select>
+            <button type="button" class="button button-jade" id="fc-start-btn">Bắt đầu <span>→</span></button>
+          </div>
+          <div class="card-toggles">
+            <button type="button" class="mini-pill selected" id="fc-toggle-hint">Hiện cách đọc / cấu trúc</button>
+            <button type="button" class="mini-pill" id="fc-toggle-reverse">Nhật → Việt</button>
+          </div>
+        </div>
+
+        <div class="review-layout" id="fc-stage">
+          <div class="review-main">
+            <div class="session-bar">
+              <span class="session-label"><span class="live-dot"></span> PHIÊN ÔN THẺ SOUMATOME</span>
+              <span id="fc-position">0 / 0</span>
+            </div>
+
+            <div class="flashcard" id="sm-flashcard">
+              <div class="flashcard-top">
+                <span class="lesson-tag" id="fc-tag">TUẦN 1 · NGÀY 1</span>
+                <div class="flashcard-top-actions">
+                  <button type="button" class="star-btn" id="fc-star-btn" aria-label="Đánh dấu quan trọng">☆</button>
+                  <button type="button" class="sound-button" id="fc-speak-btn">🔊 <span>Nghe</span></button>
+                </div>
+              </div>
+              <div class="card-word">
+                <span class="word-reading" id="fc-reading"></span>
+                <h2 id="fc-front">—</h2>
+                <p id="fc-sub"></p>
+              </div>
+              <div class="card-divider"></div>
+              <div class="card-meaning">
+                <span id="fc-back-label">NGHĨA &amp; VÍ DỤ</span>
+                <b id="fc-back">Bấm vào thẻ để xem đáp án</b>
+                <p id="fc-example" style="margin:8px 0 0;font-size:13px;color:var(--text-soft)"></p>
+              </div>
+              <button type="button" class="reveal-button" id="fc-reveal-btn">Lật thẻ xem nghĩa <span>↓</span></button>
+            </div>
+
+            <div class="srs-rating-grid" style="grid-template-columns:repeat(3,1fr)">
+              <button type="button" class="srs-btn srs-again" data-fc-rate="again"><b>Chưa nhớ</b><small>Lặp lại trong phiên</small><kbd>1</kbd></button>
+              <button type="button" class="srs-btn srs-hard" data-fc-rate="good"><b>Tạm nhớ</b><small>Qua thẻ tiếp</small><kbd>2</kbd></button>
+              <button type="button" class="srs-btn srs-good" data-fc-rate="master"><b>Đã thuộc ✓</b><small>Đánh dấu đã nhớ</small><kbd>3</kbd></button>
+            </div>
+            <p class="shortcut-hint">Phím tắt: <kbd>Space</kbd> lật thẻ · <kbd>1</kbd>–<kbd>3</kbd> đánh giá · <kbd>S</kbd> nghe · <kbd>F</kbd> đánh dấu ★</p>
+          </div>
+
+          <aside class="review-side">
+            <div class="side-card">
+              <div class="side-card-head"><span class="side-card-icon">総</span><div><b>Tiến độ phiên thẻ</b><small id="fc-scope-label">Soumatome N3</small></div></div>
+              <div class="session-progress">
+                <div class="progress-ring"><span id="fc-done-count">0</span><small>đã qua</small></div>
+                <div><b id="fc-remain-count">0 thẻ còn lại</b><small>trong hàng đợi</small></div>
+              </div>
+              <div class="side-progress"><span id="fc-progress-bar"></span></div>
+              <p class="side-tip">Mẹo: Khi ôn thẻ Ngữ pháp, hãy tự đặt 1 câu tiếng Nhật với mẫu đó trước khi lật thẻ để nhớ sâu cấu trúc nối.</p>
+            </div>
+          </aside>
+        </div>
+
+        <div class="review-empty hidden" id="fc-empty">
+          <span>✨</span>
+          <h3 id="fc-empty-title">Hoàn thành phiên ôn thẻ!</h3>
+          <p id="fc-empty-desc">Bạn đã duyệt hết các thẻ trong phạm vi đã chọn.</p>
+          <div class="empty-actions">
+            <button type="button" class="button button-jade" id="fc-restart-btn">Ôn lượt mới →</button>
+            <button type="button" class="button button-outline" data-view="quiz">Chuyển sang làm Trắc nghiệm</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 5. QUIZ WITH "WHY WRONG" EXPLANATIONS ==================== -->
+      <section class="view" id="view-quiz">
+        <div class="page-intro">
+          <p class="eyebrow">LUYỆN ĐỀ TRẮC NGHIỆM N3 · PHÂN TÍCH LỖI SAI</p>
+          <h1>Làm bài tập &amp; <em>giải thích tại sao sai.</em></h1>
+          <p>Sau mỗi câu trả lời, hệ thống giải thích rõ quy tắc của đáp án đúng và chỉ ra cụ thể lý do vì sao 3 đáp án còn lại sai.</p>
+        </div>
+
+        <div class="review-header-bar">
+          <div class="review-scope-inline">
+            <label for="qz-category">DẠNG BÀI</label>
+            <select id="qz-category">
+              <option value="all">Tổng hợp Ngữ pháp + Từ vựng</option>
+              <option value="grammar">Chỉ Ngữ pháp (文法)</option>
+              <option value="vocab">Chỉ Từ vựng &amp; Kanji (語彙)</option>
+              <option value="wrong">📕 Sổ câu sai (Ôn lại câu từng sai)</option>
+            </select>
+            <select id="qz-week" aria-label="Chọn tuần">
+              <option value="all">Tất cả 6 tuần</option>
+              <option value="1">Tuần 1</option>
+              <option value="2">Tuần 2</option>
+              <option value="3">Tuần 3</option>
+              <option value="4">Tuần 4</option>
+              <option value="5">Tuần 5</option>
+              <option value="6">Tuần 6</option>
+            </select>
+            <select id="qz-day" aria-label="Chọn ngày">
+              <option value="all">Cả tuần (Ngày 1–5)</option>
+              <option value="1">Ngày 1</option>
+              <option value="2">Ngày 2</option>
+              <option value="3">Ngày 3</option>
+              <option value="4">Ngày 4</option>
+              <option value="5">Ngày 5</option>
+            </select>
+            <select id="qz-limit" aria-label="Số câu">
+              <option value="10">10 câu</option>
+              <option value="15" selected>15 câu</option>
+              <option value="30">30 câu</option>
+              <option value="999">Toàn bộ phạm vi</option>
+            </select>
+            <button type="button" class="button button-jade" id="qz-start-btn">Tạo đề mới <span>→</span></button>
+          </div>
+        </div>
+
+        <div class="quiz-stage-card" id="qz-stage">
+          <div class="practice-top">
+            <div>
+              <span class="session-label" id="qz-progress">Câu 1 / 15</span>
+              <span class="lesson-tag" id="qz-source-tag" style="margin-left:8px">NGỮ PHÁP · TUẦN 1</span>
+            </div>
+            <div class="practice-controls-inline">
+              <button type="button" class="sound-button" id="qz-speak-btn" title="Nghe câu tiếng Nhật">🔊 <span>Nghe câu</span></button>
+              <span class="score-pill" id="qz-score-pill">Đúng: 0 / 0</span>
+            </div>
+          </div>
+
+          <div class="quiz-sentence-box">
+            <p class="eyebrow">CHỌN PHƯƠNG ÁN ĐÚNG NHẤT ĐIỀN VÀO CHỖ TRỐNG</p>
+            <h2 id="qz-question-html">—</h2>
+          </div>
+
+          <div class="quiz-options-grid" id="qz-options"></div>
+
+          <!-- DETAILED EXPLANATION & WHY WRONG -->
+          <div class="explain-panel hidden" id="qz-explain-panel" aria-live="polite">
+            <div class="explain-banner">
+              <span class="explain-verdict" id="qz-verdict"></span>
+              <span class="lesson-tag" id="qz-ref-chip"></span>
+            </div>
+            <p class="explain-rule" id="qz-explain-text"></p>
+            <div>
+              <p class="eyebrow" style="margin-bottom:8px">PHÂN TÍCH TỪNG ĐÁP ÁN (TẠI SAO ĐÚNG / TẠI SAO SAI)</p>
+              <div class="why-list" id="qz-why-list"></div>
+            </div>
+            <div class="practice-footer" style="margin-top:4px">
+              <button type="button" class="button button-jade" id="qz-next-btn">Câu tiếp theo <span>→</span></button>
+            </div>
+          </div>
+        </div>
+
+        <div class="review-empty hidden" id="qz-summary">
+          <span>🎯</span>
+          <h3 id="qz-summary-title">Hoàn thành bài trắc nghiệm!</h3>
+          <p id="qz-summary-desc">Kết quả của bạn: <strong>0 / 0</strong></p>
+          <div class="empty-actions">
+            <button type="button" class="button button-vermilion hidden" id="qz-retry-wrong-btn">Làm lại các câu vừa sai →</button>
+            <button type="button" class="button button-jade" id="qz-new-btn">Làm đề mới →</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <nav class="mobile-nav" aria-label="Điều hướng Soumatome trên điện thoại">
+      <button class="nav-item mobile-nav-item active" type="button" data-view="overview"><span class="nav-icon">⌂</span><span>Tổng quan</span></button>
+      <button class="nav-item mobile-nav-item" type="button" data-view="grammar"><span class="nav-icon">文</span><span>Ngữ pháp</span></button>
+      <button class="nav-item mobile-nav-item" type="button" data-view="vocab"><span class="nav-icon">語</span><span>Từ vựng</span></button>
+      <button class="nav-item mobile-nav-item" type="button" data-view="flashcard"><span class="nav-icon">↻</span><span>Ôn thẻ</span></button>
+      <button class="nav-item mobile-nav-item" type="button" data-view="quiz"><span class="nav-icon">問</span><span>Trắc nghiệm</span></button>
+    </nav>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
