@@ -146,7 +146,9 @@
     if (!catalog) return null;
     // A custom word may share kanji with a different reading. Never borrow by spelling alone.
     if (lang === "vi-VN") return catalog.vi?.[wordId] || null;
-    if (wordId) return catalog.ja?.[wordId] || null;
+    if (wordId && catalog.ja?.[wordId]) return catalog.ja[wordId];
+    // Only curated A2 additions may reuse a recording, after both spelling and kana match.
+    if (wordId && (!reading || !/^(jf-z-|io-)/.test(wordId))) return null;
     const clip = catalog.text?.[String(text).trim()];
     if (!Array.isArray(clip)) return null;
     if (reading) {

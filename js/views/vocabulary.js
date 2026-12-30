@@ -22,12 +22,26 @@
     });
   }
 
+  let limit = 30;
   function render() {
     const S = window.IrodoriState;
     const filtered = getFiltered();
     $("#vocab-result-count").textContent = `${filtered.length} từ`;
 
-    $("#vocab-table-body").innerHTML = filtered
+    let more = $("#more-words");
+    if (!more) {
+      more = document.createElement("button");
+      more.id = "more-words";
+      more.className = "study-link";
+      more.onclick = () => { limit += 30; render(); };
+      $(".vocab-table-wrap").after(more);
+      for (const sel of ["#vocab-search","#vocab-filter","#vocab-lesson-filter"]) {
+        $(sel).addEventListener("input", () => { limit = 30; }, true);
+      }
+    }
+    more.hidden = filtered.length <= limit;
+    more.textContent = "Xem thêm · còn " + (filtered.length - limit) + " từ";
+    $("#vocab-table-body").innerHTML = filtered.slice(0,limit)
       .map(word => {
         const known = S.isKnown(word.id);
         const mastered = S.isMastered(word.id);
@@ -53,7 +67,7 @@
             <td><span class="table-lesson">${word.custom ? "Cá nhân" : `Bài ${lessonCode(word.lesson)}`}</span></td>
             <td><span class="status-pill ${statusClass}">${statusLabel}</span></td>
             <td class="table-actions-cell">
-              <button type="button" class="table-sound" data-speak="${esc(word.word)}" data-word-id="${esc(word.id)}" aria-label="Nghe ${esc(word.word)}" title="Nghe phát âm AI">♫</button>
+              <button type="button" class="table-sound" data-speak="${esc(word.word)}" data-word-id="${esc(word.id)}" aria-label="Nghe ${esc(word.word)}" title="Nghe tiếng Nhật">♫</button>
               ${
                 word.custom
                   ? `<button type="button" class="table-action-btn" data-edit-word="${esc(word.id)}" aria-label="Sửa từ" title="Chỉnh sửa">✎</button>

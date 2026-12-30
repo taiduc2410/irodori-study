@@ -36,6 +36,7 @@
     const prevReviewVal = $("#review-lesson-filter").value || "due";
     $("#review-lesson-filter").innerHTML = `
       <option value="due">Cần ôn hôm nay (${dueCount} từ)</option>
+      <option value="audio">Có MP3 Nhật &amp; Việt</option>
       <option value="all">Tất cả bài học (${allCount} từ)</option>
       <option value="favorites">Từ đã đánh dấu ★ (${favCount} từ)</option>
       ${options}`;
@@ -47,6 +48,7 @@
   }
 
   function setView(view) {
+    window.DailyStudy?.leave(view);
     currentView = view;
     $$(".view").forEach(section => section.classList.toggle("active", section.id === `view-${view}`));
     $$(".nav-item").forEach(button => button.classList.toggle("active", button.dataset.view === view));

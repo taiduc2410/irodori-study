@@ -18,18 +18,21 @@
   <script src="data/lessons.js?v=3" defer></script>
   <script src="data/media.js" defer></script>
   <script src="data/vocab-audio.js?v=2" defer></script>
-  <script src="js/utils.js" defer></script>
-  <script src="js/state.js" defer></script>
-  <script src="js/audio.js?v=3" defer></script>
-  <script src="js/speech.js?v=3" defer></script>
-  <script src="js/views/home.js" defer></script>
-  <script src="js/views/lessons.js?v=3" defer></script>
-  <script src="js/views/kaiwa.js" defer></script>
-  <script src="js/views/review.js" defer></script>
-  <script src="js/views/vocabulary.js" defer></script>
-  <script src="js/app.js?v=3" defer></script>
+  <script src="js/utils.js?v=4" defer></script>
+  <script src="data/irodori-a2.js?v=4" defer></script>
+  <script src="js/state.js?v=4" defer></script>
+  <script src="js/audio.js?v=4" defer></script>
+  <script src="js/speech.js?v=4" defer></script>
+  <script src="js/views/home.js?v=4" defer></script>
+  <script src="js/views/lessons.js?v=4" defer></script>
+  <script src="js/views/kaiwa.js?v=4" defer></script>
+  <script src="js/views/review.js?v=4" defer></script>
+  <script src="js/views/vocabulary.js?v=4" defer></script>
+  <script src="js/app.js?v=4" defer></script>
+  <link rel="stylesheet" href="styles/study.css?v=4">
+  <script src="js/study.js?v=4" defer></script>
 </head>
-<body>
+<body data-book="irodori">
   <div class="app-shell">
     <!-- Top Studio Navigation Bar (Option B) -->
     <header class="studio-header">
@@ -40,17 +43,15 @@
         </a>
 
         <nav class="studio-nav" aria-label="Điều hướng chính">
-          <button class="nav-item active" data-view="home">Tổng quan</button>
+          <button class="nav-item active" data-view="home">Học theo bài</button>
           <button class="nav-item" data-view="review">Luyện tập <span class="nav-count" id="due-count">0</span></button>
           <button class="nav-item" data-view="lessons">Bài học <span class="nav-count muted">18</span></button>
           <button class="nav-item" data-view="kaiwa">Kaiwa</button>
-          <button class="nav-item" data-view="vocabulary">Sổ từ vựng</button>
+          <button class="nav-item" data-view="vocabulary">Từ vựng</button>
         </nav>
 
         <div class="top-actions">
-          <a class="settings-chip" href="index.html" aria-label="Quay lại chọn sách" title="Chọn sách khác">
-            <span aria-hidden="true">⇦</span><span class="settings-chip-label">Đổi sách</span>
-          </a>
+          <a class="settings-chip switch-book" href="index.html">← Đổi sách</a>
           <div class="streak-chip" title="Chuỗi ngày học liên tiếp"><span>✦</span><b id="streak-count">0</b><small>ngày liên tục</small></div>
           <button class="settings-chip" type="button" data-action="open-settings" aria-label="Cài đặt và sao lưu">
             <span aria-hidden="true">⚙</span><span class="settings-chip-label">Cài đặt &amp; Sao lưu</span>
@@ -64,11 +65,14 @@
     </header>
 
     <main class="main">
+      <button type="button" class="back-unit" data-view="home">← Bài đang học</button>
       <!-- Hidden breadcrumb target kept for JS compatibility -->
-      <span id="page-crumb" class="sr-only">Tổng quan</span>
+      <span id="page-crumb" class="sr-only">Học theo bài</span>
 
       <!-- ==================== HOME VIEW (BENTO STUDIO) ==================== -->
       <section class="view active" id="view-home">
+        <div id="daily"></div>
+        <details class="archive"><summary>Thống kê và lộ trình đầy đủ</summary>
         <div class="welcome-row">
           <div class="welcome-title-wrap">
             <h1>Chào bạn, <em>おかえり。</em></h1>
@@ -192,6 +196,7 @@
         </div>
 
         <footer class="footer-note">Giáo trình và âm thanh được lưu sẵn để bạn học offline ngay trong app.</footer>
+      </details>
       </section>
 
       <!-- ==================== LESSONS VIEW ==================== -->
@@ -521,7 +526,7 @@
     </main>
 
     <nav class="mobile-nav" aria-label="Điều hướng trên điện thoại">
-      <button class="nav-item mobile-nav-item active" data-view="home"><span class="nav-icon">⌂</span><span>Tổng quan</span></button>
+      <button class="nav-item mobile-nav-item active" data-view="home"><span class="nav-icon">⌂</span><span>Học theo bài</span></button>
       <button class="nav-item mobile-nav-item" data-view="review"><span class="nav-icon">↻</span><span>Luyện tập</span></button>
       <button class="nav-item mobile-nav-item" data-view="lessons"><span class="nav-icon">▤</span><span>Bài học</span></button>
       <button class="nav-item mobile-nav-item" data-view="kaiwa"><span class="nav-icon">会</span><span>Kaiwa</span></button>

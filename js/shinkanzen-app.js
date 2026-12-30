@@ -62,7 +62,13 @@
     save(STORAGE_KEY, state);
   }
 
+  function optionNote(task, idx) {
+    const note = window.LISTENING_FEEDBACK[task.id][idx];
+    return `<small class="choice-note">${note==="+" ? "✓ Đúng · Xem giải thích bên dưới" : esc(note)}</small>`;
+  }
+
   function recordResult(id, isCorrect, picked) {
+    window.DailyStudy?.rememberTask(id);
     state.results[id] = { correct: Boolean(isCorrect), picked, ts: Date.now() };
     persist();
   }
@@ -73,6 +79,7 @@
 
   function setSpeed(rate) {
     tts.setVoiceSettings({ rate: Number(rate) || 1 });
+    window.DailyStudy?.setRate(rate);
     $$("[data-tts-rate]").forEach(btn => {
       btn.classList.toggle("selected", Number(btn.dataset.ttsRate) === Number(rate));
     });
@@ -223,7 +230,7 @@
           return `
             <button type="button" class="listen-option ${cls}" ${answered ? "disabled" : ""} data-pick-drill="${idx}">
               <span class="quiz-option-key">${idx + 1}</span>
-              <span class="quiz-option-text"><b>${esc(opt)}</b></span>
+              <span class="quiz-option-text"><b>${esc(opt)}</b>${answered ? optionNote(d,idx) : ""}</span>
             </button>`;
         }).join("")}
       </div>
@@ -258,6 +265,7 @@
   let showSpokenOptionsText = false;
   let activeSegmentIdx = -1;
   let activeLineIdx = -1;
+  let pausedFrom = null;
 
   function getFilteredItems() {
     return items.filter(it => it.type === activeMondaiType);
@@ -332,6 +340,7 @@
   }
 
   function renderMondai() {
+    pausedFrom = null;
     $("#mondai-type-pills").innerHTML = Object.entries(MONDAI_META)
       .map(([type, m]) => {
         const count = items.filter(x => x.type === type).length;
@@ -398,7 +407,10 @@
 
         <div class="sk-console-controls">
           <div class="sk-play-btns">
-            <button type="button" class="button button-teal" id="btn-play-mondai">▶ Phát toàn bộ bài nghe</button>
+            <button type="button" class="button button-teal" id="btn-play-mondai">▶ Từ đầu</button>
+            <button type="button" class="button button-hero-ghost" id="btn-pause-mondai" ${pausedFrom===null && activeSegmentIdx<0 ? "disabled":""}>${pausedFrom===null?"Ⅱ Tạm dừng":"▶ Tiếp tục"}</button>
+            <button type="button" class="button button-hero-ghost" id="btn-repeat-mondai">↻ Nghe lại câu</button>
+            <button type="button" class="button button-hero-ghost" id="btn-next-mondai">Câu sau ›</button>
             <button type="button" class="button button-hero-ghost" data-stop-tts="1">■ Dừng</button>
           </div>
           <div class="sk-play-btns">
@@ -444,6 +456,7 @@
                 <span class="quiz-option-key">${idx + 1}</span>
                 <span class="quiz-option-text">
                   <b>${showOptText ? esc(opt) : `Lựa chọn ${idx + 1} (Nghe trong băng)`}</b>
+                  ${answered ? optionNote(item,idx) : ""}
                   ${answered && item.optionsVi?.[idx] ? `<small>${esc(item.optionsVi[idx])}</small>` : ""}
                 </span>
               </button>
@@ -511,14 +524,26 @@
       </div>`;
   }
 
-  function playActiveMondai() {
+  function setPause(position) {
+    pausedFrom = position;
+    const button = $("#btn-pause-mondai");
+    if (!button) return;
+    button.disabled = position===null && activeSegmentIdx<0;
+    button.textContent = position===null ? "Ⅱ Tạm dừng" : "▶ Tiếp tục";
+  }
+
+  function playActiveMondai(from=0) {
     const item = items.find(x => x.id === activeItemId);
     if (!item) return;
     const segs = buildMondaiSegments(item);
-    tts.speakScript(segs, {
+    if (from>=segs.length) { toast("Đây là câu cuối."); return; }
+    window.DailyStudy?.rememberTask(item.id);
+    tts.speakScript(segs.slice(from), {
       rate: getSpeed(),
       onLine(segIdx, seg, finished) {
+        if (segIdx >= 0) segIdx += from;
         activeSegmentIdx = segIdx;
+        setPause(null);
         activeLineIdx = seg && typeof seg.lineIdx === "number" ? seg.lineIdx : -1;
         const badge = $("#mondai-live-badge");
         const txt = $("#mondai-live-text");
@@ -634,6 +659,7 @@
     document.addEventListener("click", e => {
       // Stop TTS
       if (e.target.closest("[data-stop-tts]")) {
+        pausedFrom = null;
         tts.stop();
         activeSegmentIdx = -1;
         activeLineIdx = -1;
@@ -679,16 +705,19 @@
       if (sd) {
         tts.stop();
         activeDrillId = sd.dataset.selectDrill;
+        window.DailyStudy?.rememberTask(activeDrillId);
         renderDrills();
         return;
       }
       if (e.target.closest("#btn-play-drill")) {
         const d = drills.find(x => x.id === activeDrillId);
+        if (d) window.DailyStudy?.rememberTask(d.id);
         if (d) tts.speak(listeningText(d.audio), { role: "F", rate: getSpeed(), forceTts: true });
         return;
       }
       if (e.target.closest("#btn-play-drill-slow")) {
         const d = drills.find(x => x.id === activeDrillId);
+        if (d) window.DailyStudy?.rememberTask(d.id);
         if (d) tts.speak(listeningText(d.audio), { role: "F", rate: 0.75, forceTts: true });
         return;
       }
@@ -703,9 +732,7 @@
         return;
       }
       if (e.target.closest("#btn-reset-drill")) {
-        delete drillSessionAnswers[activeDrillId];
-        delete state.results[activeDrillId];
-        persist();
+        drillSessionAnswers[activeDrillId] = "retry";
         renderDrills();
         return;
       }
@@ -724,11 +751,27 @@
       if (si) {
         tts.stop();
         activeItemId = si.dataset.selectItem;
+        window.DailyStudy?.rememberTask(activeItemId);
         activeSegmentIdx = -1;
         activeLineIdx = -1;
         showScriptOverride = false;
         showSpokenOptionsText = false;
         renderMondai();
+        return;
+      }
+      if (e.target.closest("#btn-pause-mondai")) {
+        if (pausedFrom !== null) playActiveMondai(pausedFrom);
+        else if (activeSegmentIdx >= 0) {
+          const position = activeSegmentIdx;
+          tts.stop();
+          setPause(position);
+          $("#mondai-live-text").textContent = "Tạm dừng · đoạn " + (position+1);
+        }
+        return;
+      }
+      if (e.target.closest("#btn-repeat-mondai,#btn-next-mondai")) {
+        const position = pausedFrom ?? Math.max(0,activeSegmentIdx);
+        playActiveMondai(position + (e.target.closest("#btn-next-mondai") ? 1 : 0));
         return;
       }
       if (e.target.closest("#btn-play-mondai")) {
@@ -767,9 +810,7 @@
       }
       if (e.target.closest("#btn-reset-mondai")) {
         tts.stop();
-        delete mondaiSessionAnswers[activeItemId];
-        delete state.results[activeItemId];
-        persist();
+        mondaiSessionAnswers[activeItemId] = "retry";
         showScriptOverride = false;
         renderMondai();
         return;
@@ -807,6 +848,7 @@
       if (pick) {
         activeMondaiType = pick.type;
         activeItemId = pick.id;
+        window.DailyStudy?.rememberTask(activeItemId);
         showScriptOverride = false;
         showSpokenOptionsText = false;
         renderMondai();
@@ -853,6 +895,22 @@
     });
   }
 
+  window.openListeningTask = (item, retry=false) => {
+    if (retry) (item.skill ? drillSessionAnswers : mondaiSessionAnswers)[item.id] = "retry";
+    tts.stop();
+    if (item.skill) {
+      activeSkill = "all";
+      activeDrillId = item.id;
+      router.go("drills");
+    } else {
+      activeMondaiType = item.type;
+      activeItemId = item.id;
+      showScriptOverride = showSpokenOptionsText = false;
+      router.go("mondai");
+    }
+  };
+  window.listeningText = listeningText;
+
   function init() {
     initTheme();
     initDialogs();
@@ -860,6 +918,7 @@
     renderMp3Studio();
 
     router = initRouter(["overview", "drills", "mondai", "mp3"], view => {
+      window.DailyStudy?.leave(view);
       currentView = view;
       tts.stop();
       if (view === "overview") renderOverview();

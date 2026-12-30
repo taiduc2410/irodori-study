@@ -16,10 +16,12 @@
   <link rel="stylesheet" href="styles/app.css">
   <link rel="stylesheet" href="styles/books.css">
   <script>try{var t=localStorage.getItem("irodori-theme-v1");if(t==="dark"||t==="light")document.documentElement.dataset.theme=t}catch(e){}</script>
-  <script src="js/audio.js?v=3" defer></script>
-  <script src="js/book-common.js?v=3" defer></script>
+  <script src="js/audio.js?v=4" defer></script>
+  <script src="js/book-common.js?v=4" defer></script>
+  <link rel="stylesheet" href="styles/study.css?v=4">
+  <script src="js/study.js?v=4" defer></script>
 </head>
-<body>
+<body data-book="index">
   <div class="hub-shell">
     <header class="studio-header">
       <div class="studio-header-inner">
@@ -40,147 +42,42 @@
       </div>
     </header>
 
-    <main class="hub-main">
-      <div class="hub-intro">
-        <div class="hub-intro-copy">
-          <p class="eyebrow"><span id="hub-today">HÔM NAY</span> · CHỌN GIÁO TRÌNH HỌC TẬP</p>
-          <h1>Hôm nay bạn muốn học <em>sách nào?</em></h1>
-          <p>Chọn một trong ba lộ trình bên dưới: giao tiếp đời sống với <strong>Irodori</strong>, ôn từ vựng &amp; ngữ pháp làm trắc nghiệm có giải thích lỗi sai với <strong>Soumatome</strong>, hoặc luyện phản xạ nghe hiểu với <strong>Shinkanzen</strong>.</p>
-        </div>
-        <div class="daily-badge">
-          <b>継続は力なり。</b>
-          <span class="daily-sep" aria-hidden="true">|</span>
-          <small>Kiên trì mỗi ngày tạo nên sức mạnh.</small>
-        </div>
+    <main class="shelf">
+      <p id="hub-today" class="overline"></p>
+      <h1>Hôm nay học gì?</h1>
+      <div id="resume"></div>
+      <div class="covers">
+        <a class="cover irodori" href="irodori.html">
+          <div class="print"><span lang="ja">彩</span><small>A2</small></div>
+          <div class="cover-text">
+            <h2>Irodori<span aria-hidden="true">↗</span></h2>
+            <p>Giao tiếp đời sống · Từ tiêu đề, ngữ pháp và hội thoại theo bài</p>
+            <div class="shelf-count"><b id="irodori-progress-text"></b><span id="irodori-sub-stat">Sơ cấp 2</span></div>
+            <div class="meter"><i id="irodori-progress-bar"></i></div>
+          </div>
+        </a>
+        <a class="cover soumatome" href="soumatome.html">
+          <div class="print"><span lang="ja">字</span><small>N3</small></div>
+          <div class="cover-text">
+            <h2>Soumatome<span aria-hidden="true">↗</span></h2>
+            <p>Từ vựng, Kanji và ngữ pháp · Nghe theo ngày, luyện đề có giải thích</p>
+            <div class="shelf-count"><b id="soumatome-progress-text"></b><span id="soumatome-sub-stat">90 chữ Kanji</span></div>
+            <div class="meter"><i id="soumatome-progress-bar"></i></div>
+          </div>
+        </a>
+        <a class="cover shinkanzen" href="shinkanzen.html">
+          <div class="print"><span lang="ja">聴</span><small>N3</small></div>
+          <div class="cover-text">
+            <h2>Shinkanzen<span aria-hidden="true">↗</span></h2>
+            <p>Nghe theo vai · Bắt âm, hiểu ý và chọn lời đáp trong 5 dạng Mondai</p>
+            <div class="shelf-count"><b id="shinkanzen-progress-text"></b><span id="shinkanzen-sub-stat">24 bài âm · 33 đề</span></div>
+            <div class="meter"><i id="shinkanzen-progress-bar"></i></div>
+          </div>
+        </a>
       </div>
-
-      <!-- 3 LỰA CHỌN SÁCH CHÍNH -->
-      <section class="book-chooser-grid" aria-label="Danh sách 3 bộ sách tiếng Nhật">
-        <!-- OPTION 1: IRODORI -->
-        <article class="book-choice-card book-irodori">
-          <div>
-            <div class="book-card-head">
-              <span class="book-level-pill">SƠ CẤP 2 (A2) · 18 BÀI</span>
-              <span class="book-kanji-seal" aria-hidden="true">いろ</span>
-            </div>
-            <div class="book-title-block">
-              <h2>Irodori</h2>
-              <span class="book-jp-sub">いろどり 生活の日本語 · Sơ cấp 2</span>
-              <p class="book-desc">Tiếng Nhật giao tiếp thực tế trong đời sống tại Nhật: học từ vựng theo tình huống, thẻ SRS 4 cấp độ, nghe hội thoại Kaiwa &amp; đọc PDF giáo trình gốc offline.</p>
-            </div>
-            <ul class="book-feature-list">
-              <li>18 bài học chủ đề đời sống &amp; 440+ từ vựng có giọng đọc AI</li>
-              <li>Thẻ ghi nhớ SRS, trắc nghiệm nhanh, luyện gõ &amp; phát nền khi ngủ</li>
-              <li>Hội thoại Kaiwa chính thức chỉnh tốc độ &amp; PDF lời thoại gốc</li>
-            </ul>
-          </div>
-
-          <div class="book-card-footer">
-            <div>
-              <div class="book-progress-row">
-                <span id="irodori-sub-stat">0 từ đã nhớ</span>
-                <b id="irodori-progress-text">0 / 18 bài</b>
-              </div>
-              <div class="book-progress-bar"><span id="irodori-progress-bar"></span></div>
-            </div>
-            <a class="book-enter-btn" href="irodori.html">Vào trang Irodori <span aria-hidden="true">→</span></a>
-          </div>
-        </article>
-
-        <!-- OPTION 2: SOUMATOME -->
-        <article class="book-choice-card book-soumatome">
-          <div>
-            <div class="book-card-head">
-              <span class="book-level-pill">JLPT N3 · LỘ TRÌNH 6 TUẦN</span>
-              <span class="book-kanji-seal" aria-hidden="true">総</span>
-            </div>
-            <div class="book-title-block">
-              <h2>Soumatome</h2>
-              <span class="book-jp-sub">日本語総まとめ N3 · 語彙 &amp; 文法</span>
-              <p class="book-desc">Học và ôn tập bài bản Từ vựng &amp; Ngữ pháp theo cấu trúc 6 tuần × 5 ngày, kết hợp kho bài tập trắc nghiệm phân tích chi tiết vì sao từng đáp án đúng hoặc sai.</p>
-            </div>
-            <ul class="book-feature-list">
-              <li>90 mẫu ngữ pháp trọng tâm có cấu trúc, lưu ý phân biệt &amp; ví dụ</li>
-              <li>360 từ vựng chia theo 30 chủ đề hằng ngày kèm flashcard ôn tập</li>
-              <li>270 câu trắc nghiệm có <strong>giải thích tại sao sai</strong> cho từng lựa chọn &amp; sổ câu sai</li>
-            </ul>
-          </div>
-
-          <div class="book-card-footer">
-            <div>
-              <div class="book-progress-row">
-                <span id="soumatome-sub-stat">90 ngữ pháp · 360 từ vựng</span>
-                <b id="soumatome-progress-text">0 / 30 ngày</b>
-              </div>
-              <div class="book-progress-bar"><span id="soumatome-progress-bar"></span></div>
-            </div>
-            <a class="book-enter-btn" href="soumatome.html">Vào trang Soumatome <span aria-hidden="true">→</span></a>
-          </div>
-        </article>
-
-        <!-- OPTION 3: SHINKANZEN -->
-        <article class="book-choice-card book-shinkanzen">
-          <div>
-            <div class="book-card-head">
-              <span class="book-level-pill">JLPT N3 · CHUYÊN LUYỆN NGHE</span>
-              <span class="book-kanji-seal" aria-hidden="true">聴</span>
-            </div>
-            <div class="book-title-block">
-              <h2>Shinkanzen</h2>
-              <span class="book-jp-sub">新完全マスター N3 · 聴解 (Choukai)</span>
-              <p class="book-desc">Luyện kỹ năng bắt âm, tránh bẫy hội thoại và thực hành đủ 5 dạng bài nghe chuẩn JLPT (Mondai 1–5) với hội thoại đa giọng đọc Nam/Nữ miễn phí &amp; kho MP3 sẵn có.</p>
-            </div>
-            <ul class="book-feature-list">
-              <li>24 bài luyện nhận diện biến âm (ちゃう・とく・なきゃ), trường âm, số đếm &amp; kính ngữ</li>
-              <li>33 bài nghe đủ 5 Mondai JLPT có transcript, dịch Việt từng câu &amp; giải thích bẫy</li>
-              <li>Tận dụng Web Speech API đa giọng Nam/Nữ chỉnh tốc độ + MP3 Kaiwa offline (0đ phí API)</li>
-            </ul>
-          </div>
-
-          <div class="book-card-footer">
-            <div>
-              <div class="book-progress-row">
-                <span id="shinkanzen-sub-stat">24 kỹ năng · 33 hội thoại</span>
-                <b id="shinkanzen-progress-text">0 / 57 bài nghe</b>
-              </div>
-              <div class="book-progress-bar"><span id="shinkanzen-progress-bar"></span></div>
-            </div>
-            <a class="book-enter-btn" href="shinkanzen.html">Vào trang Shinkanzen <span aria-hidden="true">→</span></a>
-          </div>
-        </article>
-      </section>
-
-      <!-- HƯỚNG DẪN TỐI ƯU & TIẾT KIỆM CHI PHÍ -->
-      <section class="hub-guide-strip" aria-label="Điểm nổi bật của hệ thống">
-        <div class="hub-guide-card">
-          <span class="hub-guide-icon" aria-hidden="true">🎯</span>
-          <div>
-            <b>Kết hợp 3 sách toàn diện</b>
-            <p>Giao tiếp phản xạ với <strong>Irodori</strong>, nắm chắc gốc Từ vựng – Ngữ pháp bằng <strong>Soumatome</strong> và bứt phá điểm Nghe cùng <strong>Shinkanzen</strong>.</p>
-          </div>
-        </div>
-        <div class="hub-guide-card">
-          <span class="hub-guide-icon" aria-hidden="true">💡</span>
-          <div>
-            <b>Hiểu sâu bản chất từng câu sai</b>
-            <p>Mọi câu hỏi trắc nghiệm đều giải thích rõ vì sao đáp án đúng và từng phương án nhiễu sai ở cách chia, sắc thái hay ngữ cảnh nào.</p>
-          </div>
-        </div>
-        <div class="hub-guide-card">
-          <span class="hub-guide-icon" aria-hidden="true">⚡</span>
-          <div>
-            <b>MP3 có sẵn · Không tốn phí API</b>
-            <p>Để học offline, lưu bộ tài liệu và tải giọng Nhật trên thiết bị. Tiến độ được lưu tại trình duyệt.</p>
-          </div>
-        </div>
-      </section>
-
-      <footer class="footer-note">Tiến độ học của cả 3 bộ giáo trình được lưu tự động trên trình duyệt của bạn. Bạn có thể chuyển đổi qua lại bất cứ lúc nào bằng nút "⇦ Đổi sách" trên thanh công cụ.</footer>
+      <footer>Tiến độ lưu trên trình duyệt này. Cài giọng Nhật trên máy để nghe các mục chưa có MP3.</footer>
     </main>
   </div>
-
-  <div class="toast" id="toast" role="status" aria-live="polite"></div>
-
   <script>
     window.addEventListener("DOMContentLoaded", () => {
       const { $, load, initTheme } = window.BookCommon;
@@ -196,22 +93,26 @@
       // 1. Irodori live stats from localStorage ("irodori-note-v1")
       const iro = load("irodori-note-v1", { words: {}, learnedLessons: [], streak: 0 });
       const iroLessons = Array.isArray(iro.learnedLessons) ? iro.learnedLessons.length : 0;
-      const iroKnown = Object.values(iro.words || {}).filter(w => w && Number(w.reps) > 0).length;
+      const iroKnown = Object.values(iro.words || {}).filter(w => w && Number(w.repetitions ?? w.reps) > 0).length;
       $("#hub-streak").textContent = Number(iro.streak) || 0;
       $("#irodori-progress-text").textContent = `${iroLessons} / 18 bài`;
       $("#irodori-progress-bar").style.width = `${Math.min(100, Math.round((iroLessons / 18) * 100))}%`;
-      $("#irodori-sub-stat").textContent = iroKnown > 0 ? `${iroKnown} từ đã ôn nhớ` : "Sẵn sàng học · PDF & Audio offline";
+      $("#irodori-sub-stat").textContent = iroKnown > 0 ? `${iroKnown} từ đã ôn` : "Sơ cấp 2";
 
       // 2. Soumatome live stats from localStorage ("soumatome-n3-v1")
       const sm = load("soumatome-n3-v1", { completedDays: [], learnedGrammar: [], learnedVocab: [], wrongQuizIds: [], quizAnswered: 0, quizCorrect: 0 });
       const smDays = Array.isArray(sm.completedDays) ? sm.completedDays.length : 0;
       const smG = Array.isArray(sm.learnedGrammar) ? sm.learnedGrammar.length : 0;
       const smV = Array.isArray(sm.learnedVocab) ? sm.learnedVocab.length : 0;
-      const smPct = Math.min(100, Math.round(((smDays / 30) * 0.5 + ((smG + smV) / 450) * 0.5) * 100));
+      const reviewed = Object.keys(load("daily-v2-soumatome", {}).reviews || {});
+      const studied = new Set([...(sm.learnedVocab || []), ...reviewed]).size;
+      const smPct = Math.min(100, Math.round(((smDays / 30) * 0.5 + ((smG + studied) / 540) * 0.5) * 100));
       $("#soumatome-progress-text").textContent = `${smDays} / 30 ngày`;
       $("#soumatome-progress-bar").style.width = `${smPct}%`;
-      if (smG + smV > 0 || sm.quizAnswered > 0) {
-        $("#soumatome-sub-stat").textContent = `Đã thuộc ${smG}/90 NP · ${smV}/360 TV`;
+      if (reviewed.length) {
+        $("#soumatome-sub-stat").textContent = `${reviewed.length} thẻ đã ôn`;
+      } else if (smG + smV > 0 || sm.quizAnswered > 0) {
+        $("#soumatome-sub-stat").textContent = `${smG} mẫu · ${smV} từ`;
       }
 
       // 3. Shinkanzen live stats from localStorage ("shinkanzen-n3-v1")

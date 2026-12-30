@@ -2,9 +2,11 @@
 
 Ứng dụng học tiếng Nhật cá nhân **không cần khóa API**, hỗ trợ học offline khi có tài liệu và giọng đọc trên máy, tích hợp 3 bộ giáo trình từ màn hình chọn sách trung tâm:
 
-1. **Irodori Sơ cấp 2 (`irodori.html`)**: 18 bài hội thoại đời sống, 440+ từ vựng có giọng AI Neural offline, thẻ ghi nhớ SRS 4 cấp độ, nghe nền khi tắt màn hình, luyện Kaiwa chỉnh tốc độ và đọc PDF giáo trình gốc.
-2. **Soumatome N3 (`soumatome.html`)**: Lộ trình 6 tuần × 5 ngày gồm **90 mẫu ngữ pháp**, **360 từ vựng theo chủ đề**, thẻ Flashcard Từ vựng/Ngữ pháp, **270 câu trắc nghiệm có giải thích chi tiết tại sao đúng / tại sao sai** cho từng đáp án và **Sổ câu sai**.
+1. **Irodori Sơ cấp 2 (`irodori.html`)**: 18 bài hội thoại đời sống, 2.184 mục học theo bài, 447 bản ghi gốc có clip Nhật và Việt, thẻ ghi nhớ SRS 4 cấp độ, nghe nền khi tắt màn hình, luyện Kaiwa chỉnh tốc độ và đọc PDF giáo trình gốc.
+2. **Soumatome N3 (`soumatome.html`)**: Lộ trình 6 tuần × 5 ngày gồm **90 mẫu ngữ pháp**, **360 từ vựng theo chủ đề**, nghe theo từng ngày, **90 Kanji bổ trợ tự soạn**, thẻ Flashcard Từ vựng/Ngữ pháp, **270 câu trắc nghiệm có giải thích chi tiết tại sao đúng / tại sao sai** cho từng đáp án và **Sổ câu sai**.
 3. **Shinkanzen Master N3 聴解 (`shinkanzen.html`)**: Chuyên luyện nghe với **24 bài nhận diện biến âm & kính ngữ**, **33 bài hội thoại đủ 5 Mondai chuẩn JLPT** (phối đa giọng Nam – Nữ – Dẫn truyện qua Web Speech API, ẩn đáp án ở Mondai 3–5 như thi thật, kèm transcript song ngữ & giải thích bẫy) và **18 bộ MP3 hội thoại thực tế offline**.
+
+Xem [đánh giá, hướng dẫn học, phạm vi nguồn và kiểm thử bản 2](REVIEW-V2.md). Học liệu Irodori dựa trên [The Japan Foundation](https://www.irodori.jpf.go.jp/en/resources.html), dành cho học miễn phí. Màn học chung dùng `js/study.js`, `styles/study.css` cùng `data/irodori-a2.js`, `data/kanji-days.js`, `data/listening-feedback.js`.
 
 ## Cấu trúc dự án
 

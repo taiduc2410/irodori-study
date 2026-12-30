@@ -28,6 +28,22 @@
     )
   ]);
 
+  // Enrich old entries in place. Their IDs, MP3 offsets and review history stay valid.
+  const byId = new Map(baseWords.map(w => [w.id, w]));
+  (window.IRODORI_A2 || []).forEach(({words}, index) => {
+    for (const [id, word, reading, meaning, tags, refs] of words) {
+      let entry = byId.get(id);
+      if (!entry) {
+        entry = {id, word, reading, meaning, lesson:index+1, custom:false,
+          kind: tags.includes("title") ? "Tiêu đề" : tags.includes("kanji") ? "Kanji" : "Irodori A2"};
+        baseWords.push(entry);
+        byId.set(id, entry);
+      }
+      entry.tags = tags;
+      entry.refs = refs;
+    }
+  });
+
   const defaultState = {
     words: {},
     customWords: [],

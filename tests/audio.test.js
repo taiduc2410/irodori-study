@@ -24,7 +24,7 @@ function app() {
   return context;
 }
 
-test("catalogue covers each word, translation and grammar example with an in-bounds MP3 slice", () => {
+test("catalogue covers each original word, translation and grammar example with an in-bounds MP3 slice", () => {
   const c = app(), data = c.IRODORI_VOCAB_AUDIO;
   const files = Object.fromEntries(Object.entries(data.bundles).map(([id, path]) => [id, fs.readFileSync(path)]));
   const seen = new Map();
@@ -39,7 +39,7 @@ test("catalogue covers each word, translation and grammar example with an in-bou
     if (seen.has(key)) assert.equal(seen.get(key), content); // Reused words in lesson 4.
     seen.set(key, content);
   }
-  const words = c.IrodoriState.allWords();
+  const words = c.IrodoriState.allWords().filter(w => w.id.startsWith("l"));
   for (const w of words) {
     check(data.ja[w.id], "ja:" + w.reading);
     check(data.vi[w.id], "vi:" + w.meaning);
@@ -137,10 +137,25 @@ test("all authored kana fields and all Soumatome study items are present", () =>
   const c = app(), s = c.SOUMATOME_N3;
   const grammar = c.IRODORI_LESSONS.flatMap(l=>l.grammar);
   const readings = [...c.IrodoriState.allWords(), ...grammar, ...s.vocab];
-  assert.equal(readings.length,447+36+360);
+  assert.equal(readings.length,447+1740+36+360);
   for (const item of readings) assert.match(item.reading, /^[ぁ-ヺー・、。？]+$/);
   const examples = s.grammar.flatMap(g => g.examples.map(e => e.jp)).concat(s.vocab.map(v => v.ex));
   assert.equal(examples.length,630);
   for (const text of examples) assert.match(text, /[ぁ-ヺ一-龯]/);
   assert.equal(examples.filter(t=>c.StudyAudio.findAiClip(t)).length,0);
+});
+
+test("A2 additions only borrow JA when both spelling and reading match the clip",()=>{
+  const c=app(), lookup=c.StudyAudio.findAiClip;
+  const more=c.IrodoriState.allWords().slice(447);
+  const clips=more.filter(w=>lookup(w.word,w.id,"ja-JP",w.reading));
+  assert.equal(clips.length,81);
+  for(const w of clips){
+    assert.equal(lookup(w.word,w.id,"ja-JP","ちがうよみ"),null);
+    assert.equal(lookup(w.word,w.id,"vi-VN",w.reading),null);
+    assert.equal(lookup(w.word,"custom-1","ja-JP",w.reading),null);
+  }
+  for(const [items,count] of [[c.SOUMATOME_N3.vocab,37],[c.KANJI_DAYS.flat(),12]]){
+    assert.equal(items.filter(w=>lookup(w.word,undefined,"ja-JP",w.reading)).length,count);
+  }
 });

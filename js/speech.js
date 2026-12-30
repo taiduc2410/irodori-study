@@ -219,7 +219,7 @@
         const neededLessons = new Set();
         const playableWords = [];
         for (const w of words) {
-          const jaClip = findAiClip(w.word, w.id, "ja-JP");
+          const jaClip = findAiClip(w.word, w.id, "ja-JP", w.reading);
           if (jaClip) {
             neededLessons.add(jaClip[0]);
             const viClip = readVi ? findAiClip(w.meaning, w.id, "vi-VN") : null;

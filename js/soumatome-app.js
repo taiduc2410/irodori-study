@@ -360,6 +360,8 @@
                 <button type="button" class="lesson-state-btn ${dayDone ? "completed" : ""}" data-toggle-day="${dayKey}">
                   ${dayDone ? "✓ Đã hoàn thành ngày" : "○ Đánh dấu xong ngày"}
                 </button>
+                <button class="study-link" data-unit-open="${(group.week-1)*5+group.day-1}">▶ Nghe theo ngày</button>
+                <button class="study-link" data-kanji-day="${(group.week-1)*5+group.day-1}">Kanji</button>
                 <button type="button" class="button button-outline" data-fc-day="${group.week}:${group.day}">↻ Flashcard</button>
                 <button type="button" class="button button-outline" data-quiz-day="vocab:${group.week}:${group.day}">問 Trắc nghiệm</button>
               </div>
@@ -536,6 +538,10 @@
   let qzWrongInSession = [];
 
   function recordQuizAttempt(uid, isCorrect) {
+    const q = data.vocabQuiz.find(x => x.id === uid);
+    if (q) {
+      window.DailyStudy?.mistake(q.wordId, !isCorrect);
+    }
     state.quizAnswered = (Number(state.quizAnswered) || 0) + 1;
     if (isCorrect) {
       state.quizCorrect = (Number(state.quizCorrect) || 0) + 1;
@@ -719,6 +725,12 @@
         return;
       }
 
+      // Start the vocabulary tab on the day visible in the daily workspace.
+      if (currentView === "overview" && e.target.closest('[data-view="vocab"]')) {
+        const {week, day} = window.DailyStudy.current();
+        vocabWeek = String(week);
+        $("#sm-vocab-day").value = String(day);
+      }
       // Overview week jump buttons
       const jg = e.target.closest("[data-jump-grammar]");
       if (jg) {
@@ -958,6 +970,22 @@
     });
   }
 
+  window.openSoumatomeDay = (week, day, view) => {
+    if (view === "grammar") {
+      grammarWeek = String(week);
+      $("#grammar-search").value = "";
+      $("#grammar-status-filter").value = "all";
+      $("#grammar-day-filter").value = String(day);
+    } else {
+      $("#qz-category").value = "all";
+      $("#qz-week").value = String(week);
+      $("#qz-day").value = String(day);
+      $("#qz-limit").value = "999";
+      startQuiz();
+    }
+    router.go(view);
+  };
+
   function init() {
     initTheme();
     initDialogs();
@@ -965,8 +993,9 @@
     bindEvents();
 
     router = initRouter(["overview", "grammar", "vocab", "flashcard", "quiz"], view => {
-      currentView = view;
       tts.stop();
+      window.DailyStudy?.leave(view);
+      currentView = view;
       if (view === "overview") renderOverview();
       if (view === "grammar") renderGrammar();
       if (view === "vocab") renderVocab();

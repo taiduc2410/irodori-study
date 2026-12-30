@@ -19,13 +19,16 @@
   <script src="data/vocab-audio.js?v=2" defer></script>
   <script src="data/soumatome-n3-grammar-1.js" defer></script>
   <script src="data/soumatome-n3-grammar-2.js" defer></script>
-  <script src="data/soumatome-n3-vocab-1.js" defer></script>
-  <script src="data/soumatome-n3-vocab-2.js" defer></script>
-  <script src="js/audio.js?v=3" defer></script>
-  <script src="js/book-common.js?v=3" defer></script>
-  <script src="js/soumatome-app.js?v=3" defer></script>
+  <script src="data/soumatome-n3-vocab-1.js?v=4" defer></script>
+  <script src="data/soumatome-n3-vocab-2.js?v=4" defer></script>
+  <script src="js/audio.js?v=4" defer></script>
+  <script src="js/book-common.js?v=4" defer></script>
+  <script src="data/kanji-days.js?v=4" defer></script>
+  <script src="js/soumatome-app.js?v=4" defer></script>
+  <link rel="stylesheet" href="styles/study.css?v=4">
+  <script src="js/study.js?v=4" defer></script>
 </head>
-<body>
+<body data-book="soumatome">
   <div class="app-shell">
     <header class="studio-header">
       <div class="studio-header-inner">
@@ -35,7 +38,7 @@
         </a>
 
         <nav class="studio-nav" aria-label="Điều hướng Soumatome">
-          <button class="nav-item active" type="button" data-view="overview">Tổng quan</button>
+          <button class="nav-item active" type="button" data-view="overview">Học theo bài</button>
           <button class="nav-item" type="button" data-view="grammar">Ngữ pháp <span class="nav-count" id="nav-grammar-count">90</span></button>
           <button class="nav-item" type="button" data-view="vocab">Từ vựng <span class="nav-count" id="nav-vocab-count">360</span></button>
           <button class="nav-item" type="button" data-view="flashcard">Ôn thẻ</button>
@@ -43,9 +46,7 @@
         </nav>
 
         <div class="top-actions">
-          <a class="settings-chip" href="index.html" aria-label="Quay về màn hình chọn sách" title="Quay về chọn sách">
-            <span aria-hidden="true">⇦</span><span class="settings-chip-label">Đổi sách</span>
-          </a>
+          <a class="settings-chip switch-book" href="index.html">← Đổi sách</a>
           <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Bật giao diện tối" aria-pressed="false">
             <span class="theme-toggle-icon" aria-hidden="true">☾</span>
             <span class="theme-toggle-label">Tối</span>
@@ -55,8 +56,11 @@
     </header>
 
     <main class="main">
+      <button type="button" class="back-unit" data-view="overview">← Bài đang học</button>
       <!-- ==================== 1. OVERVIEW VIEW ==================== -->
       <section class="view active" id="view-overview">
+        <div id="daily"></div>
+        <details class="archive"><summary>Thống kê và lộ trình đầy đủ</summary>
         <div class="welcome-row">
           <div class="welcome-title-wrap">
             <h1>Soumatome <em>N3.</em></h1>
@@ -133,6 +137,7 @@
           <h2 style="margin:0;font-size:22px">Lộ trình học theo tuần</h2>
         </div>
         <div class="week-overview-grid" id="sm-week-grid"></div>
+      </details>
       </section>
 
       <!-- ==================== 2. GRAMMAR VIEW ==================== -->
@@ -418,7 +423,7 @@
     </main>
 
     <nav class="mobile-nav" aria-label="Điều hướng Soumatome trên điện thoại">
-      <button class="nav-item mobile-nav-item active" type="button" data-view="overview"><span class="nav-icon">⌂</span><span>Tổng quan</span></button>
+      <button class="nav-item mobile-nav-item active" type="button" data-view="overview"><span class="nav-icon">⌂</span><span>Học theo bài</span></button>
       <button class="nav-item mobile-nav-item" type="button" data-view="grammar"><span class="nav-icon">文</span><span>Ngữ pháp</span></button>
       <button class="nav-item mobile-nav-item" type="button" data-view="vocab"><span class="nav-icon">語</span><span>Từ vựng</span></button>
       <button class="nav-item mobile-nav-item" type="button" data-view="flashcard"><span class="nav-icon">↻</span><span>Ôn thẻ</span></button>

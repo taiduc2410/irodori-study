@@ -120,7 +120,8 @@
               </button>
             </div>
             <span class="lesson-topic">${esc(lesson.topic)}</span>
-            <h3>${esc(lesson.title)}</h3>
+            <h3 lang="ja">${esc(window.IRODORI_A2[lesson.n-1].title)}</h3><p>${esc(lesson.title)}</p>
+            <button class="study-link" data-unit-open="${lesson.n-1}">Từ tiêu đề và nghe theo bài →</button>
             <div class="lesson-mastery">
               <span>${knownCount} / ${lessonWords.length} từ đã nhớ</span>
               <div class="mini-bar"><span style="width:${pct}%"></span></div>

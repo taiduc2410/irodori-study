@@ -20,11 +20,14 @@
   <script src="data/media.js" defer></script>
   <script src="data/shinkanzen-n3-listening.js" defer></script>
   <script src="data/vocab-audio.js?v=2" defer></script>
-  <script src="js/audio.js?v=3" defer></script>
-  <script src="js/book-common.js?v=3" defer></script>
-  <script src="js/shinkanzen-app.js?v=3" defer></script>
+  <script src="js/audio.js?v=4" defer></script>
+  <script src="js/book-common.js?v=4" defer></script>
+  <script src="data/listening-feedback.js?v=4" defer></script>
+  <script src="js/shinkanzen-app.js?v=4" defer></script>
+  <link rel="stylesheet" href="styles/study.css?v=4">
+  <script src="js/study.js?v=4" defer></script>
 </head>
-<body>
+<body data-book="shinkanzen">
   <div class="app-shell">
     <header class="studio-header">
       <div class="studio-header-inner">
@@ -34,16 +37,14 @@
         </a>
 
         <nav class="studio-nav" aria-label="Điều hướng Shinkanzen">
-          <button class="nav-item active" type="button" data-view="overview">Tổng quan</button>
+          <button class="nav-item active" type="button" data-view="overview">Học theo bài</button>
           <button class="nav-item" type="button" data-view="drills">Kỹ năng âm <span class="nav-count">24</span></button>
           <button class="nav-item" type="button" data-view="mondai">5 Mondai JLPT <span class="nav-count">33</span></button>
           <button class="nav-item" type="button" data-view="mp3">Kho MP3 sẵn có <span class="nav-count">18</span></button>
         </nav>
 
         <div class="top-actions">
-          <a class="settings-chip" href="index.html" aria-label="Quay về màn hình chọn sách" title="Quay về chọn sách">
-            <span aria-hidden="true">⇦</span><span class="settings-chip-label">Đổi sách</span>
-          </a>
+          <a class="settings-chip switch-book" href="index.html">← Đổi sách</a>
           <button class="settings-chip" type="button" id="btn-open-voice" aria-label="Cài đặt giọng đọc tiếng Nhật">
             <span aria-hidden="true">🎙</span><span class="settings-chip-label">Giọng đọc</span>
           </button>
@@ -56,8 +57,11 @@
     </header>
 
     <main class="main">
+      <button type="button" class="back-unit" data-view="overview">← Bài đang học</button>
       <!-- ==================== 1. OVERVIEW VIEW ==================== -->
       <section class="view active" id="view-overview">
+        <div id="daily"></div>
+        <details class="archive"><summary>Thống kê và lộ trình đầy đủ</summary>
         <div class="welcome-row">
           <div class="welcome-title-wrap">
             <h1>Shinkanzen <em>聴解 N3.</em></h1>
@@ -134,6 +138,7 @@
           <h2 style="margin:0;font-size:22px">Chọn chuyên đề luyện nghe</h2>
         </div>
         <div class="sk-mondai-cards" id="sk-overview-cards"></div>
+      </details>
       </section>
 
       <!-- ==================== 2. SOUND DRILLS VIEW ==================== -->
@@ -205,7 +210,7 @@
     </main>
 
     <nav class="mobile-nav" aria-label="Điều hướng Shinkanzen trên điện thoại" style="grid-template-columns:repeat(4,minmax(0,1fr))">
-      <button class="nav-item mobile-nav-item active" type="button" data-view="overview"><span class="nav-icon">⌂</span><span>Tổng quan</span></button>
+      <button class="nav-item mobile-nav-item active" type="button" data-view="overview"><span class="nav-icon">⌂</span><span>Học theo bài</span></button>
       <button class="nav-item mobile-nav-item" type="button" data-view="drills"><span class="nav-icon">音</span><span>Kỹ năng âm</span></button>
       <button class="nav-item mobile-nav-item" type="button" data-view="mondai"><span class="nav-icon">聴</span><span>5 Mondai</span></button>
       <button class="nav-item mobile-nav-item" type="button" data-view="mp3"><span class="nav-icon">♫</span><span>MP3 sẵn có</span></button>

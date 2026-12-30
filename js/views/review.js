@@ -29,6 +29,7 @@
   function getScopeWords() {
     const S = window.IrodoriState;
     const scope = $("#review-lesson-filter")?.value || "all";
+    if (scope === "audio") return S.allWords().filter(w => window.IRODORI_VOCAB_AUDIO?.ja[w.id]);
     if (scope === "all") return S.allWords();
     if (scope === "due") return S.dueWords();
     if (scope === "favorites") return S.allWords().filter(w => S.isFavorite(w.id));
@@ -168,8 +169,8 @@
   /* ==================== 2. MULTIPLE CHOICE QUIZ ==================== */
   function startQuiz(customWords = null) {
     const pool = customWords !== null ? customWords : getScopeWords();
-    if (pool.length < 4) {
-      showToast("Cần ít nhất 4 từ trong phạm vi để luyện trắc nghiệm.");
+    if (!pool.length) {
+      showToast("Không có từ trong phạm vi này.");
       return;
     }
     quizQueue = shuffle(pool).slice(0, Math.min(15, pool.length));
@@ -196,7 +197,7 @@
     $("#quiz-progress").textContent = `Câu ${quizIndex + 1} / ${quizQueue.length}`;
     $("#quiz-score-badge").textContent = `Đúng: ${quizScore}`;
 
-    const distractors = shuffle(all.filter(w => w.id !== current.id && w.meaning !== current.meaning)).slice(0, 3);
+    const distractors = shuffle(all.filter(w => w.word !== current.word && w.reading !== current.reading && w.meaning !== current.meaning)).slice(0, 3);
     const options = shuffle([current, ...distractors]);
 
     const isJpToVi = quizDirection === "jp-vi";
@@ -229,6 +230,7 @@
     quizAnswered = true;
     const current = quizQueue[quizIndex];
     const correct = selectedId === current.id;
+    window.DailyStudy?.mistake(current.id, !correct);
 
     if (correct) {
       quizScore++;
@@ -242,6 +244,12 @@
 
     $$("#quiz-options .quiz-option").forEach(btn => {
       btn.disabled = true;
+      const item = window.IrodoriState.allWords().find(w => w.id === btn.dataset.quizAnswer);
+      if (item) {
+        const note = document.createElement("small");
+        note.textContent = item.word + " · " + item.reading + " — " + item.meaning;
+        btn.append(note);
+      }
       if (btn.dataset.quizAnswer === current.id) btn.classList.add("answer-correct");
       else if (btn === buttonEl && !correct) btn.classList.add("answer-wrong");
     });
@@ -353,7 +361,7 @@
       return;
     }
     listeningWord = pool[Math.floor(Math.random() * pool.length)];
-    const distractors = shuffle(all.filter(w => w.id !== listeningWord.id && w.meaning !== listeningWord.meaning)).slice(0, 3);
+    const distractors = shuffle(all.filter(w => w.word !== listeningWord.word && w.reading !== listeningWord.reading && w.meaning !== listeningWord.meaning)).slice(0, 3);
     const options = shuffle([listeningWord, ...distractors]);
 
     $("#listen-feedback").textContent = "";
@@ -369,6 +377,7 @@
   function handleListeningAnswer(selectedId, btnEl) {
     if (!listeningWord) return;
     const correct = selectedId === listeningWord.id;
+    window.DailyStudy?.mistake(listeningWord.id, !correct);
     if (correct) {
       listeningStreak++;
       window.IrodoriState.recordPracticeHit(showToast);

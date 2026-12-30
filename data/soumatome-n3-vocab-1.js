@@ -214,7 +214,7 @@ window.SOUMATOME_N3.vocab.push(
 window.SOUMATOME_N3.vocabQuiz.push(
   // ===== W1 D1 =====
   {
-    id: "vq1-1-1", week: 1, day: 1,
+    id: "vq1-1-1", wordId: "v1-1-1", week: 1, day: 1,
     q: "この部屋は駅から近いので、（　　）が少し高い。",
     options: ["家賃", "屋根", "物置", "天井"],
     answer: 0,
@@ -222,7 +222,7 @@ window.SOUMATOME_N3.vocabQuiz.push(
     why: ["Đúng: 家賃 = tiền thuê nhà; phòng gần ga thường có tiền thuê cao.", "Sai: 屋根 = mái nhà, không liên quan đến việc gần ga.", "Sai: 物置 = nhà kho, không nói 'cao' vì gần ga.", "Sai: 天井 = trần nhà; trần cao không phải do gần ga."]
   },
   {
-    id: "vq1-1-2", week: 1, day: 1,
+    id: "vq1-1-2", wordId: "v1-1-3", week: 1, day: 1,
     q: "寝る前に、布団を（　　）から出して敷いた。",
     options: ["玄関", "押し入れ", "引き出し", "間取り"],
     answer: 1,
@@ -230,7 +230,7 @@ window.SOUMATOME_N3.vocabQuiz.push(
     why: ["Sai: 玄関 = lối vào, nơi cởi giày, không cất chăn nệm.", "Đúng: 押し入れ = tủ âm tường kiểu Nhật, nơi cất futon.", "Sai: 引き出し = ngăn kéo, quá nhỏ để chứa chăn nệm.", "Sai: 間取り = cách bố trí phòng, không phải chỗ cất đồ."]
   },
   {
-    id: "vq1-1-3", week: 1, day: 1,
+    id: "vq1-1-3", wordId: "v1-1-6", week: 1, day: 1,
     q: "下線の言葉の読み方は？ 天井＝（　　）",
     options: ["てんい", "てんじょ", "てんじょう", "でんじょう"],
     answer: 2,
@@ -239,7 +239,7 @@ window.SOUMATOME_N3.vocabQuiz.push(
   },
   // ===== W1 D2 =====
   {
-    id: "vq1-2-1", week: 1, day: 2,
+    id: "vq1-2-1", wordId: "v1-2-2", week: 1, day: 2,
     q: "天気がいいので、ベランダに洗濯物を（　　）。",
     options: ["拭いた", "磨いた", "沸かした", "干した"],
     answer: 3,
@@ -247,7 +247,7 @@ window.SOUMATOME_N3.vocabQuiz.push(
     why: ["Sai: 拭く = lau, không dùng với 洗濯物 ở ban công.", "Sai: 磨く = đánh bóng/đánh răng, không hợp với quần áo giặt.", "Sai: 沸かす = đun sôi, dùng cho nước.", "Đúng: 干す = phơi; 洗濯物を干す là cụm cố định."]
   },
   {
-    id: "vq1-2-2", week: 1, day: 2,
+    id: "vq1-2-2", wordId: "v1-2-5", week: 1, day: 2,
     q: "お客さんが来るから、（　　）いる部屋を早く片付けなさい。",
     options: ["散らかって", "畳んで", "分別して", "汚れて"],
     answer: 0,
@@ -255,7 +255,7 @@ window.SOUMATOME_N3.vocabQuiz.push(
     why: ["Đúng: 散らかる = bừa bộn; 散らかっている部屋 = căn phòng bừa bộn.", "Sai: 畳む = gấp, là ngoại động từ cần tân ngữ, không mô tả phòng.", "Sai: 分別する = phân loại rác, không mô tả trạng thái phòng.", "Sai: 汚れる = bẩn, nhưng 'bẩn' thì cần lau chùi; 片付ける (sắp xếp gọn) hợp với 'bừa bộn' hơn."]
   },
   {
-    id: "vq1-2-3", week: 1, day: 2,
+    id: "vq1-2-3", wordId: "v1-2-6", week: 1, day: 2,
     q: "下線の言葉の読み方は？ 掃除機＝（　　）",
     options: ["そじき", "そうじき", "そうしき", "そうじいき"],
     answer: 1,
@@ -264,7 +264,7 @@ window.SOUMATOME_N3.vocabQuiz.push(
   },
   // ===== W1 D3 =====
   {
-    id: "vq1-3-1", week: 1, day: 3,
+    id: "vq1-3-1", wordId: "v1-3-10", week: 1, day: 3,
     q: "冷蔵庫の牛乳は（　　）が切れていたので、捨てた。",
     options: ["材料", "調味料", "賞味期限", "外食"],
     answer: 2,
@@ -272,7 +272,7 @@ window.SOUMATOME_N3.vocabQuiz.push(
     why: ["Sai: 材料 = nguyên liệu; 材料が切れる nghĩa là hết nguyên liệu, không phải lý do vứt sữa.", "Sai: 調味料 = gia vị, không liên quan đến sữa.", "Đúng: 賞味期限が切れる = quá hạn sử dụng, nên phải vứt.", "Sai: 外食 = ăn ngoài, không hợp ngữ cảnh."]
   },
   {
-    id: "vq1-3-2", week: 1, day: 3,
+    id: "vq1-3-2", wordId: "v1-3-6", week: 1, day: 3,
     q: "塩が足りるかどうか、スープの（　　）をしてみた。",
     options: ["冷凍", "味見", "材料", "腐り"],
     answer: 1,
@@ -280,7 +280,7 @@ window.SOUMATOME_N3.vocabQuiz.push(
     why: ["Sai: 冷凍 = đông lạnh, không giúp biết độ mặn.", "Đúng: 味見 = nếm thử vị; 味見をする.", "Sai: 材料をする là cách nói không tồn tại.", "Sai: 腐り = sự thối hỏng, không đi với をしてみる."]
   },
   {
-    id: "vq1-3-3", week: 1, day: 3,
+    id: "vq1-3-3", wordId: "v1-3-8", week: 1, day: 3,
     q: "下線の言葉の読み方は？ 調味料＝（　　）",
     options: ["ちょみりょう", "ちょうみりょ", "ちょうみりょう", "じょうみりょう"],
     answer: 2,
@@ -289,7 +289,7 @@ window.SOUMATOME_N3.vocabQuiz.push(
   },
   // ===== W1 D4 =====
   {
-    id: "vq1-4-1", week: 1, day: 4,
+    id: "vq1-4-1", wordId: "v1-4-9", week: 1, day: 4,
     q: "給料が少ないので、毎日のお昼を弁当にして（　　）している。",
     options: ["両替", "割引", "節約", "品切れ"],
     answer: 2,
@@ -297,7 +297,7 @@ window.SOUMATOME_N3.vocabQuiz.push(
     why: ["Sai: 両替 = đổi tiền, không liên quan đến mang cơm hộp.", "Sai: 割引 = giảm giá (do cửa hàng), người mua không tự 割引.", "Đúng: 節約する = tiết kiệm chi tiêu.", "Sai: 品切れ = hết hàng, không đi với している theo nghĩa này."]
   },
   {
-    id: "vq1-4-2", week: 1, day: 4,
+    id: "vq1-4-2", wordId: "v1-4-12", week: 1, day: 4,
     q: "会社の経費で買ったので、店で（　　）をもらった。",
     options: ["現金", "貯金", "無駄遣い", "領収書"],
     answer: 3,
@@ -305,7 +305,7 @@ window.SOUMATOME_N3.vocabQuiz.push(
     why: ["Sai: 現金 = tiền mặt; người mua trả tiền mặt chứ không nhận về.", "Sai: 貯金 = tiền tiết kiệm, cửa hàng không đưa.", "Sai: 無駄遣い = tiêu hoang, không thể 'nhận'.", "Đúng: 領収書 = biên lai, cần để báo cáo chi phí công ty."]
   },
   {
-    id: "vq1-4-3", week: 1, day: 4,
+    id: "vq1-4-3", wordId: "v1-4-7", week: 1, day: 4,
     q: "下線の言葉の読み方は？ 両替＝（　　）",
     options: ["りょうがえ", "りょがえ", "りょうかえ", "りょうたい"],
     answer: 0,
@@ -314,7 +314,7 @@ window.SOUMATOME_N3.vocabQuiz.push(
   },
   // ===== W1 D5 =====
   {
-    id: "vq1-5-1", week: 1, day: 5,
+    id: "vq1-5-1", wordId: "v1-5-8", week: 1, day: 5,
     q: "階段から落ちて、足を（　　）してしまった。",
     options: ["診察", "骨折", "体調", "健康診断"],
     answer: 1,
@@ -322,7 +322,7 @@ window.SOUMATOME_N3.vocabQuiz.push(
     why: ["Sai: 診察 = khám bệnh, là việc bác sĩ làm, không phải hậu quả của ngã.", "Đúng: 骨折する = gãy xương, hợp với việc ngã từ cầu thang.", "Sai: 体調 = tình trạng sức khỏe, không dùng 足を体調する.", "Sai: 健康診断 = khám sức khỏe định kỳ, không hợp."]
   },
   {
-    id: "vq1-5-2", week: 1, day: 5,
+    id: "vq1-5-2", wordId: "v1-5-5", week: 1, day: 5,
     q: "花粉の季節になると、（　　）が止まらなくて困る。",
     options: ["腰", "怪我", "くしゃみ", "肩"],
     answer: 2,
@@ -330,7 +330,7 @@ window.SOUMATOME_N3.vocabQuiz.push(
     why: ["Sai: 腰 = thắt lưng, không 'không dừng được'.", "Sai: 怪我 = vết thương, không liên quan phấn hoa.", "Đúng: くしゃみが止まらない = hắt hơi liên tục, triệu chứng dị ứng phấn hoa.", "Sai: 肩 = vai, không hợp với 止まらない."]
   },
   {
-    id: "vq1-5-3", week: 1, day: 5,
+    id: "vq1-5-3", wordId: "v1-5-2", week: 1, day: 5,
     q: "下線の言葉の読み方は？ 頭痛＝（　　）",
     options: ["とうつう", "ずつ", "あたまいた", "ずつう"],
     answer: 3,
@@ -339,7 +339,7 @@ window.SOUMATOME_N3.vocabQuiz.push(
   },
   // ===== W2 D1 =====
   {
-    id: "vq2-1-1", week: 2, day: 1,
+    id: "vq2-1-1", wordId: "v2-1-1", week: 2, day: 1,
     q: "連休の初日は高速道路がひどく（　　）していた。",
     options: ["渋滞", "満員", "遅延", "改札"],
     answer: 0,
@@ -347,7 +347,7 @@ window.SOUMATOME_N3.vocabQuiz.push(
     why: ["Đúng: 渋滞する = tắc đường, dùng cho đường xá/xe cộ.", "Sai: 満員 = chật kín người, dùng cho tàu, xe buýt, hội trường chứ không phải đường.", "Sai: 遅延 = chậm trễ, dùng cho tàu/chuyến bay, không phải đường cao tốc.", "Sai: 改札 = cửa soát vé, không liên quan."]
   },
   {
-    id: "vq2-1-2", week: 2, day: 1,
+    id: "vq2-1-2", wordId: "v2-1-3", week: 2, day: 1,
     q: "飲み会が長引いて、（　　）に間に合わずタクシーで帰った。",
     options: ["定期券", "運賃", "終電", "信号"],
     answer: 2,
@@ -355,7 +355,7 @@ window.SOUMATOME_N3.vocabQuiz.push(
     why: ["Sai: 定期券 = vé tháng, không dùng với 間に合う.", "Sai: 運賃 = giá vé, không 'kịp/không kịp'.", "Đúng: 終電に間に合わない = lỡ chuyến tàu cuối.", "Sai: 信号 = đèn giao thông, không hợp ngữ cảnh."]
   },
   {
-    id: "vq2-1-3", week: 2, day: 1,
+    id: "vq2-1-3", wordId: "v2-1-9", week: 2, day: 1,
     q: "下線の言葉の読み方は？ 横断歩道＝（　　）",
     options: ["おうだんほうどう", "おうだんほどう", "よこだんほどう", "おだんほどう"],
     answer: 1,
@@ -364,7 +364,7 @@ window.SOUMATOME_N3.vocabQuiz.push(
   },
   // ===== W2 D2 =====
   {
-    id: "vq2-2-1", week: 2, day: 2,
+    id: "vq2-2-1", wordId: "v2-2-9", week: 2, day: 2,
     q: "引っ越したら、市役所で住所変更の（　　）をしなければならない。",
     options: ["施設", "地域", "住民", "手続き"],
     answer: 3,
@@ -372,7 +372,7 @@ window.SOUMATOME_N3.vocabQuiz.push(
     why: ["Sai: 施設 = cơ sở, công trình; không 'làm' 施設.", "Sai: 地域 = khu vực, không đi với をする.", "Sai: 住民 = cư dân, không đi với をする.", "Đúng: 手続きをする = làm thủ tục."]
   },
   {
-    id: "vq2-2-2", week: 2, day: 2,
+    id: "vq2-2-2", wordId: "v2-2-2", week: 2, day: 2,
     q: "道で財布を拾ったので、近くの（　　）に届けた。",
     options: ["交番", "商店街", "駐車場", "郊外"],
     answer: 0,
@@ -380,7 +380,7 @@ window.SOUMATOME_N3.vocabQuiz.push(
     why: ["Đúng: 交番 = đồn cảnh sát nhỏ, nơi nhận đồ thất lạc.", "Sai: 商店街 = khu phố mua sắm, không phải nơi giao nộp đồ nhặt được.", "Sai: 駐車場 = bãi đỗ xe, không hợp.", "Sai: 郊外 = ngoại ô, là khu vực chứ không phải nơi giao nộp."]
   },
   {
-    id: "vq2-2-3", week: 2, day: 2,
+    id: "vq2-2-3", wordId: "v2-2-4", week: 2, day: 2,
     q: "下線の言葉の読み方は？ 駐車場＝（　　）",
     options: ["ちゅしゃじょう", "ちゅうしゃば", "ちゅうしゃじょう", "ちゅうしゃじょ"],
     answer: 2,
@@ -389,7 +389,7 @@ window.SOUMATOME_N3.vocabQuiz.push(
   },
   // ===== W2 D3 =====
   {
-    id: "vq2-3-1", week: 2, day: 3,
+    id: "vq2-3-1", wordId: "v2-3-6", week: 2, day: 3,
     q: "チェックインの前に、ホテルのフロントで荷物を（　　）。",
     options: ["案内した", "往復した", "宿泊した", "預けた"],
     answer: 3,
@@ -397,7 +397,7 @@ window.SOUMATOME_N3.vocabQuiz.push(
     why: ["Sai: 案内する = hướng dẫn, không đi với 荷物を theo nghĩa này.", "Sai: 往復する = đi khứ hồi, không có tân ngữ 荷物.", "Sai: 宿泊する = lưu trú, không đi với 荷物を.", "Đúng: 預ける = gửi đồ; 荷物を預ける là cụm thường dùng."]
   },
   {
-    id: "vq2-3-2", week: 2, day: 3,
+    id: "vq2-3-2", wordId: "v2-3-7", week: 2, day: 3,
     q: "休みが一日しかないので、（　　）で温泉に行くことにした。",
     options: ["片道", "日帰り", "名所", "観光"],
     answer: 1,
@@ -405,7 +405,7 @@ window.SOUMATOME_N3.vocabQuiz.push(
     why: ["Sai: 片道 = một chiều; đi một chiều thì không về được.", "Đúng: 日帰りで = đi về trong ngày, hợp với việc chỉ nghỉ một ngày.", "Sai: 名所 = danh lam, không đi với で để chỉ cách đi.", "Sai: 観光で = với mục đích tham quan, không giải thích được 'chỉ có một ngày'."]
   },
   {
-    id: "vq2-3-3", week: 2, day: 3,
+    id: "vq2-3-3", wordId: "v2-3-2", week: 2, day: 3,
     q: "下線の言葉の読み方は？ 宿泊＝（　　）",
     options: ["しゅくはく", "しゅくばく", "しゅっぱく", "しゅうはく"],
     answer: 0,
@@ -414,7 +414,7 @@ window.SOUMATOME_N3.vocabQuiz.push(
   },
   // ===== W2 D4 =====
   {
-    id: "vq2-4-1", week: 2, day: 4,
+    id: "vq2-4-1", wordId: "v2-4-7", week: 2, day: 4,
     q: "六月から七月にかけての（　　）の時期は、雨の日が続く。",
     options: ["紅葉", "霧", "梅雨", "雷"],
     answer: 2,
@@ -422,7 +422,7 @@ window.SOUMATOME_N3.vocabQuiz.push(
     why: ["Sai: 紅葉 = lá đỏ mùa thu, không phải tháng 6–7.", "Sai: 霧 = sương mù, không phải một 'thời kỳ' mưa.", "Đúng: 梅雨 = mùa mưa đầu hè ở Nhật.", "Sai: 雷 = sấm sét, không gọi là 時期 mưa kéo dài."]
   },
   {
-    id: "vq2-4-2", week: 2, day: 4,
+    id: "vq2-4-2", wordId: "v2-4-5", week: 2, day: 4,
     q: "今日は気温も高いし湿気も多くて、とても（　　）。",
     options: ["晴れる", "蒸し暑い", "曇る", "季節だ"],
     answer: 1,
@@ -430,7 +430,7 @@ window.SOUMATOME_N3.vocabQuiz.push(
     why: ["Sai: 晴れる = trời nắng, không diễn tả cảm giác nóng ẩm và không đi với とても.", "Đúng: 蒸し暑い = nóng ẩm, oi bức.", "Sai: 曇る = trời âm u, không liên quan đến độ ẩm/nhiệt độ.", "Sai: とても季節だ là câu vô nghĩa."]
   },
   {
-    id: "vq2-4-3", week: 2, day: 4,
+    id: "vq2-4-3", wordId: "v2-4-4", week: 2, day: 4,
     q: "下線の言葉の読み方は？ 湿気＝（　　）",
     options: ["しつき", "しっき", "しつけ", "しっけ"],
     answer: 3,
@@ -439,7 +439,7 @@ window.SOUMATOME_N3.vocabQuiz.push(
   },
   // ===== W2 D5 =====
   {
-    id: "vq2-5-1", week: 2, day: 5,
+    id: "vq2-5-1", wordId: "v2-5-5", week: 2, day: 5,
     q: "大雨で川があふれそうなので、住民は高台へ（　　）した。",
     options: ["避難", "逮捕", "報道", "被害"],
     answer: 0,
@@ -447,7 +447,7 @@ window.SOUMATOME_N3.vocabQuiz.push(
     why: ["Đúng: 避難する = sơ tán đến nơi an toàn.", "Sai: 逮捕する = bắt giữ, việc của cảnh sát.", "Sai: 報道する = đưa tin, việc của báo chí.", "Sai: 被害 = thiệt hại, không đi với 高台へ〜する."]
   },
   {
-    id: "vq2-5-2", week: 2, day: 5,
+    id: "vq2-5-2", wordId: "v2-5-9", week: 2, day: 5,
     q: "その事件の犯人は、三日後に警察に（　　）された。",
     options: ["救助", "避難", "逮捕", "記事"],
     answer: 2,
@@ -455,7 +455,7 @@ window.SOUMATOME_N3.vocabQuiz.push(
     why: ["Sai: 救助される = được cứu, không dùng cho thủ phạm bị cảnh sát truy bắt.", "Sai: 避難される không hợp, 避難 là tự sơ tán.", "Đúng: 逮捕される = bị bắt giữ.", "Sai: 記事 = bài báo, không có dạng 記事される."]
   },
   {
-    id: "vq2-5-3", week: 2, day: 5,
+    id: "vq2-5-3", wordId: "v2-5-3", week: 2, day: 5,
     q: "下線の言葉の読み方は？ 洪水＝（　　）",
     options: ["こうすい", "こうずい", "こずい", "ごうずい"],
     answer: 1,
@@ -464,7 +464,7 @@ window.SOUMATOME_N3.vocabQuiz.push(
   },
   // ===== W3 D1 =====
   {
-    id: "vq3-1-1", week: 3, day: 1,
+    id: "vq3-1-1", wordId: "v3-1-3", week: 3, day: 1,
     q: "朝寝坊して、一時間目の授業に（　　）してしまった。",
     options: ["出席", "入学", "卒業", "遅刻"],
     answer: 3,
@@ -472,7 +472,7 @@ window.SOUMATOME_N3.vocabQuiz.push(
     why: ["Sai: 出席 = có mặt; ngủ dậy muộn không dẫn đến 'lỡ có mặt'.", "Sai: 入学 = nhập học, không đi với 授業に.", "Sai: 卒業 = tốt nghiệp, không hợp.", "Đúng: 遅刻する = đến muộn, hợp với 朝寝坊して và してしまった."]
   },
   {
-    id: "vq3-1-2", week: 3, day: 1,
+    id: "vq3-1-2", wordId: "v3-1-7", week: 3, day: 1,
     q: "進路のことで悩んで、クラスの（　　）の先生に相談した。",
     options: ["担任", "校舎", "時間割", "制服"],
     answer: 0,
@@ -480,7 +480,7 @@ window.SOUMATOME_N3.vocabQuiz.push(
     why: ["Đúng: 担任の先生 = giáo viên chủ nhiệm, người thường được hỏi về định hướng.", "Sai: 校舎 = tòa nhà trường, không phải người.", "Sai: 時間割 = thời khóa biểu, không có 時間割の先生.", "Sai: 制服 = đồng phục, không hợp."]
   },
   {
-    id: "vq3-1-3", week: 3, day: 1,
+    id: "vq3-1-3", wordId: "v3-1-2", week: 3, day: 1,
     q: "下線の言葉の読み方は？ 欠席＝（　　）",
     options: ["けつせき", "けっせき", "けっしき", "げっせき"],
     answer: 1,
@@ -489,7 +489,7 @@ window.SOUMATOME_N3.vocabQuiz.push(
   },
   // ===== W3 D2 =====
   {
-    id: "vq3-2-1", week: 3, day: 2,
+    id: "vq3-2-1", wordId: "v3-2-10", week: 3, day: 2,
     q: "レポートの（　　）は明日の正午なので、今夜中に書き終えたい。",
     options: ["単位", "成績", "締め切り", "採点"],
     answer: 2,
@@ -497,7 +497,7 @@ window.SOUMATOME_N3.vocabQuiz.push(
     why: ["Sai: 単位 = tín chỉ, không phải thời điểm.", "Sai: 成績 = kết quả học tập, không phải 'trưa mai'.", "Đúng: 締め切り = hạn chót nộp bài.", "Sai: 採点 = việc chấm điểm, là việc của giáo viên."]
   },
   {
-    id: "vq3-2-2", week: 3, day: 2,
+    id: "vq3-2-2", wordId: "v3-2-6", week: 3, day: 2,
     q: "授業で習ったことは、忘れないうちに（　　）したほうがいい。",
     options: ["予習", "復習", "受験", "提出"],
     answer: 1,
@@ -505,7 +505,7 @@ window.SOUMATOME_N3.vocabQuiz.push(
     why: ["Sai: 予習 = chuẩn bị trước bài chưa học, mâu thuẫn với 'đã học'.", "Đúng: 復習 = ôn lại bài đã học.", "Sai: 受験 = dự thi, không đi với 'điều đã học trong giờ'.", "Sai: 提出 = nộp, không hợp với 'trước khi quên'."]
   },
   {
-    id: "vq3-2-3", week: 3, day: 2,
+    id: "vq3-2-3", wordId: "v3-2-2", week: 3, day: 2,
     q: "下線の言葉の読み方は？ 合格＝（　　）",
     options: ["ごうかく", "ごかく", "こうかく", "ごうがく"],
     answer: 0,
@@ -514,7 +514,7 @@ window.SOUMATOME_N3.vocabQuiz.push(
   },
   // ===== W3 D3 =====
   {
-    id: "vq3-3-1", week: 3, day: 3,
+    id: "vq3-3-1", wordId: "v3-3-2", week: 3, day: 3,
     q: "来週は大阪の取引先に行くので、二日間（　　）する予定だ。",
     options: ["残業", "休暇", "出張", "担当"],
     answer: 2,
@@ -522,7 +522,7 @@ window.SOUMATOME_N3.vocabQuiz.push(
     why: ["Sai: 残業 = làm thêm giờ, không liên quan việc đi Osaka.", "Sai: 休暇 = nghỉ phép, không đi gặp đối tác; cũng không dùng 休暇する.", "Đúng: 出張する = đi công tác.", "Sai: 担当する cần tân ngữ (phụ trách việc gì), không hợp."]
   },
   {
-    id: "vq3-3-2", week: 3, day: 3,
+    id: "vq3-3-2", wordId: "v3-3-3", week: 3, day: 3,
     q: "仕事が終わらなくて、今週は毎日夜九時まで（　　）している。",
     options: ["会議", "打ち合わせ", "給料", "残業"],
     answer: 3,
@@ -530,7 +530,7 @@ window.SOUMATOME_N3.vocabQuiz.push(
     why: ["Sai: 会議 = cuộc họp; không dùng 会議する để nói ở lại làm vì việc chưa xong.", "Sai: 打ち合わせ = bàn bạc, không phải lý do 'việc chưa xong'.", "Sai: 給料 = tiền lương, không có 給料する.", "Đúng: 残業する = làm thêm giờ."]
   },
   {
-    id: "vq3-3-3", week: 3, day: 3,
+    id: "vq3-3-3", wordId: "v3-3-6", week: 3, day: 3,
     q: "下線の言葉の読み方は？ 同僚＝（　　）",
     options: ["どりょう", "どうりょ", "どうりょう", "とうりょう"],
     answer: 2,
@@ -539,7 +539,7 @@ window.SOUMATOME_N3.vocabQuiz.push(
   },
   // ===== W3 D4 =====
   {
-    id: "vq3-4-1", week: 3, day: 4,
+    id: "vq3-4-1", wordId: "v3-4-5", week: 3, day: 4,
     q: "このレストランは、ホールスタッフを（　　）している。経験は不要だ。",
     options: ["募集", "退職", "就職", "履歴書"],
     answer: 0,
@@ -547,7 +547,7 @@ window.SOUMATOME_N3.vocabQuiz.push(
     why: ["Đúng: 募集する = tuyển người; chủ ngữ là nhà hàng.", "Sai: 退職 = nghỉ việc, không đi với スタッフを.", "Sai: 就職 = người lao động vào làm, không phải nhà hàng làm.", "Sai: 履歴書 = sơ yếu lý lịch, không có dạng 履歴書している."]
   },
   {
-    id: "vq3-4-2", week: 3, day: 4,
+    id: "vq3-4-2", wordId: "v3-4-4", week: 3, day: 4,
     q: "通訳の仕事に（　　）するために、履歴書を送った。",
     options: ["採用", "資格", "応募", "求人"],
     answer: 2,
@@ -555,7 +555,7 @@ window.SOUMATOME_N3.vocabQuiz.push(
     why: ["Sai: 採用 = tuyển dụng, là việc của công ty, không phải người gửi CV.", "Sai: 資格 = chứng chỉ, không đi với 〜にする.", "Đúng: 仕事に応募する = ứng tuyển vào công việc.", "Sai: 求人 = tin tuyển dụng (phía công ty), không có 求人する từ phía người xin việc."]
   },
   {
-    id: "vq3-4-3", week: 3, day: 4,
+    id: "vq3-4-3", wordId: "v3-4-1", week: 3, day: 4,
     q: "下線の言葉の読み方は？ 就職＝（　　）",
     options: ["しゅしょく", "しゅうしょく", "じゅうしょく", "しゅうしょう"],
     answer: 1,
@@ -564,7 +564,7 @@ window.SOUMATOME_N3.vocabQuiz.push(
   },
   // ===== W3 D5 =====
   {
-    id: "vq3-5-1", week: 3, day: 5,
+    id: "vq3-5-1", wordId: "v3-5-7", week: 3, day: 5,
     q: "会議の資料はメールに（　　）して送りますので、ご確認ください。",
     options: ["削除", "検索", "充電", "添付"],
     answer: 3,
@@ -572,7 +572,7 @@ window.SOUMATOME_N3.vocabQuiz.push(
     why: ["Sai: 削除 = xóa; xóa rồi thì không gửi được.", "Sai: 検索 = tìm kiếm, không đi với メールに.", "Sai: 充電 = sạc pin, không liên quan tài liệu.", "Đúng: メールに添付する = đính kèm vào email."]
   },
   {
-    id: "vq3-5-2", week: 3, day: 5,
+    id: "vq3-5-2", wordId: "v3-5-1", week: 3, day: 5,
     q: "パソコンが急に止まったが、作業の前に（　　）しておいたので大丈夫だった。",
     options: ["保存", "印刷", "入力", "返信"],
     answer: 0,
@@ -580,7 +580,7 @@ window.SOUMATOME_N3.vocabQuiz.push(
     why: ["Đúng: 保存する = lưu dữ liệu, giúp không mất công việc.", "Sai: 印刷 = in ấn, không bảo vệ dữ liệu khi máy dừng.", "Sai: 入力 = nhập liệu; nhập rồi mà chưa lưu thì vẫn mất.", "Sai: 返信 = trả lời thư, không liên quan."]
   },
   {
-    id: "vq3-5-3", week: 3, day: 5,
+    id: "vq3-5-3", wordId: "v3-5-12", week: 3, day: 5,
     q: "下線の言葉の読み方は？ 充電＝（　　）",
     options: ["じゅでん", "しゅうでん", "じゅうてん", "じゅうでん"],
     answer: 3,
