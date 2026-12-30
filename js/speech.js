@@ -1,13 +1,13 @@
 (() => {
   const audio = window.StudyAudio;
   const { refreshVoices, getVoicesFor, loadBundle, findAiClip, fetchArrayBuffer } = audio;
-  const getCatalog = () => window.IRODORI_VOCAB_AUDIO;
+  const getCatalog = () => window.IRODORI_VOCAB_AUDIO || window.BOOKS_AI_AUDIO;
   const isSupported = () => audio.supported;
   let pacedSession = null;
   let silenceBuffer = null;
 
   function hasVietnameseVoice() {
-    return Boolean(getCatalog()?.vi) || getVoicesFor("vi").length > 0;
+    return Boolean(window.IRODORI_VOCAB_AUDIO?.vi || window.BOOKS_AI_AUDIO?.vi) || getVoicesFor("vi").length > 0;
   }
 
   function savedVoice(lang) {
@@ -403,7 +403,7 @@
         if (paused && !await wait()) return;
         if (session.stopped) return;
         const play = lang => audio.play(lang === "ja-JP" ? word.word : word.meaning, {
-          wordId: word.id, reading: word.reading, lang, rate: session.rate,
+          wordId: word.id, reading: lang === "ja-JP" ? word.reading : undefined, lang, rate: session.rate,
           saved: savedVoice(lang), onError: callbacks?.onError
         });
         callbacks?.onWord?.(word, i, words.length, false);

@@ -128,8 +128,8 @@
     const role=w.role||"N";
     const saved = io ? S.state[vi?"viVoiceURI":"jaVoiceURI"] : vi ? "" : common.tts.voiceSettings()[role];
     const text = vi ? w.meaning : sk ? window.listeningText(w.word) : w.word;
-    return A.play(text,{wordId:io ? w.id : undefined, reading:vi?undefined:w.reading,
-      lang, role, saved, forceTts:sk, rate:settings.rate, onError:toast});
+    return A.play(text,{wordId:w.id, reading:vi?undefined:w.reading,
+      lang, role, saved, strictRole:sk && !vi, forceTts:sk && Boolean(saved), rate:settings.rate, onError:toast});
   }
   function sync(follow=false) {
     const start=$("#seq-play");
@@ -165,7 +165,7 @@
         if(!single) await new Promise(r=>setTimeout(r,420));
         if(token!==generation)return;
       }
-      if(!single && settings.vi && w.meaning && (!viMissing || window.IRODORI_VOCAB_AUDIO?.vi[w.id])) {
+      if(!single && settings.vi && w.meaning && (!viMissing || A.findAiClip(w.meaning,w.id,"vi-VN"))) {
         status="Nghĩa tiếng Việt";sync();
         if(!await speak(w,true)) viMissing=true;
         if(token!==generation)return;
@@ -347,7 +347,7 @@
       }
       case "heading":
         stop();status="";sync();
-        return A.play(current().title,{reading:current().reading,lang:"ja-JP",forceTts:true,
+        return A.play(current().title,{reading:current().reading,lang:"ja-JP",
           saved:S.state.jaVoiceURI,rate:settings.rate,onError:toast});
       case "prev-unit": return switchUnit(unit-1);
       case "next-unit": return switchUnit(unit+1);

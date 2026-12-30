@@ -129,9 +129,13 @@
     return res.arrayBuffer();
   }
 
+  function getBundleUrl(n) {
+    return window.IRODORI_VOCAB_AUDIO?.bundles?.[n] || window.BOOKS_AI_AUDIO?.bundles?.[n] || "";
+  }
+
   function loadBundle(n) {
     if (!bundles.has(n)) {
-      const url = window.IRODORI_VOCAB_AUDIO?.bundles?.[n];
+      const url = getBundleUrl(n);
       if (!url) throw new Error("Missing bundle");
       bundles.set(n, fetchArrayBuffer(url).catch(err => {
         bundles.delete(n);
@@ -141,21 +145,56 @@
     return bundles.get(n);
   }
 
-  function findAiClip(text, wordId, lang = "ja-JP", reading) {
+  function findAiClip(text, wordId, lang = "ja-JP", reading, roleOpts) {
     const catalog = window.IRODORI_VOCAB_AUDIO;
-    if (!catalog) return null;
+    const books = window.BOOKS_AI_AUDIO;
+    if (!catalog && !books) return null;
+    const role = typeof roleOpts === "string" ? roleOpts : roleOpts?.role;
+    const strictRole = Boolean(roleOpts?.strictRole);
+
     // A custom word may share kanji with a different reading. Never borrow by spelling alone.
-    if (lang === "vi-VN") return catalog.vi?.[wordId] || null;
-    if (wordId && catalog.ja?.[wordId]) return catalog.ja[wordId];
-    // Only curated A2 additions may reuse a recording, after both spelling and kana match.
-    if (wordId && (!reading || !/^(jf-z-|io-)/.test(wordId))) return null;
-    const clip = catalog.text?.[String(text).trim()];
-    if (!Array.isArray(clip)) return null;
-    if (reading) {
-      const kanaClip = catalog.text?.[reading];
-      if (!kanaClip || kanaClip[0] !== clip[0] || kanaClip[1] !== clip[1]) return null;
+    if (lang === "vi-VN") {
+      if (reading) return null;
+      return wordId ? (catalog?.vi?.[wordId] || books?.vi?.[wordId] || null) : null;
     }
-    return clip;
+
+    const key = String(text ?? "").trim();
+    if (!key) return null;
+
+    if (strictRole && (role === "M" || role === "F" || role === "N")) {
+      return books?.roleText?.[`${role}::${key}`] || null;
+    }
+
+    if (wordId) {
+      const knownReading = books?.readings?.[wordId];
+      if (reading && knownReading && reading !== knownReading) return null;
+      if ((role === "M" || role === "F" || role === "N") && books?.roleText?.[`${role}::${key}`]) {
+        return books.roleText[`${role}::${key}`];
+      }
+      if (catalog?.ja?.[wordId]) return catalog.ja[wordId];
+      if (books?.ja?.[wordId]) return books.ja[wordId];
+      if (!reading || !/^(jf-z-|io-)/.test(wordId)) return null;
+    }
+
+    if ((role === "M" || role === "F" || role === "N") && books?.roleText?.[`${role}::${key}`]) {
+      if (reading && books?.wordReading?.[`${key}||${reading}`]) {
+        return books.wordReading[`${key}||${reading}`];
+      }
+      return books.roleText[`${role}::${key}`];
+    }
+
+    if (reading) {
+      if (books?.wordReading?.[`${key}||${reading}`]) return books.wordReading[`${key}||${reading}`];
+      const clip = catalog?.text?.[key];
+      const kanaClip = catalog?.text?.[reading];
+      if (Array.isArray(clip) && kanaClip && kanaClip[0] === clip[0] && kanaClip[1] === clip[1]) {
+        return clip;
+      }
+      return null;
+    }
+
+    const clip = catalog?.text?.[key] || books?.text?.[key];
+    return Array.isArray(clip) ? clip : null;
   }
 
   async function playClip(job, entry, rate) {
@@ -168,7 +207,9 @@
     let url;
     if (file) {
       // Direct file access can block fetch. Limit the native player to the requested clip.
-      url = window.IRODORI_VOCAB_AUDIO.bundles[lesson] + "#t=" + begin + "," + end;
+      const bundleUrl = getBundleUrl(lesson);
+      if (!bundleUrl) throw new Error("Missing bundle");
+      url = bundleUrl + "#t=" + begin + "," + end;
     } else {
       const buf = await loadBundle(lesson);
       if (active !== job) return false;
@@ -211,7 +252,10 @@
     const lang = options.lang === "vi-VN" ? "vi-VN" : "ja-JP";
     const rate = Number(options.rate) || 1;
     try {
-      const entry = !forceTts && findAiClip(text, wordId, lang, reading);
+      const entry = !forceTts && findAiClip(text, wordId, lang, reading, {
+        role: options.role,
+        strictRole: options.strictRole
+      });
       if (entry) {
         try { if (await playClip(job, entry, rate)) return true; }
         catch { /* Missing or unreadable MP3. Continue only with a matching voice. */ }

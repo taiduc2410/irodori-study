@@ -29,7 +29,7 @@
   function getScopeWords() {
     const S = window.IrodoriState;
     const scope = $("#review-lesson-filter")?.value || "all";
-    if (scope === "audio") return S.allWords().filter(w => window.IRODORI_VOCAB_AUDIO?.ja[w.id]);
+    if (scope === "audio") return S.allWords().filter(w => window.StudyAudio.findAiClip(w.word, w.id, "ja-JP", w.reading));
     if (scope === "all") return S.allWords();
     if (scope === "due") return S.dueWords();
     if (scope === "favorites") return S.allWords().filter(w => S.isFavorite(w.id));

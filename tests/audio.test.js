@@ -57,9 +57,9 @@ test("catalogue covers each original word, translation and grammar example with 
   assert.equal(kaiwa.length, 23);
   kaiwa.forEach(path => assert(fs.statSync(path).size > 0));
   const clips = c.SOUMATOME_N3.vocab.filter(v => c.StudyAudio.findAiClip(v.word, null, "ja-JP", v.reading));
-  assert.equal(clips.length, 37);
+  assert.equal(clips.length, c.SOUMATOME_N3.vocab.length);
   const phrases = c.SHINKANZEN_N3.items.flatMap(i => i.keyPhrases.map(k => k.split("：")[0].replace(/[〜（）]/g, "")));
-  assert.equal(phrases.filter(t => c.StudyAudio.findAiClip(t)).length, 5);
+  assert.equal(phrases.filter(t => c.StudyAudio.findAiClip(t)).length, phrases.length);
 });
 
 function voice(name, lang = "ja-JP", localService = true) {
@@ -142,20 +142,52 @@ test("all authored kana fields and all Soumatome study items are present", () =>
   const examples = s.grammar.flatMap(g => g.examples.map(e => e.jp)).concat(s.vocab.map(v => v.ex));
   assert.equal(examples.length,630);
   for (const text of examples) assert.match(text, /[ぁ-ヺ一-龯]/);
-  assert.equal(examples.filter(t=>c.StudyAudio.findAiClip(t)).length,0);
+  assert.equal(examples.filter(t=>c.StudyAudio.findAiClip(t)).length,examples.length);
 });
 
-test("A2 additions only borrow JA when both spelling and reading match the clip",()=>{
-  const c=app(), lookup=c.StudyAudio.findAiClip;
+test("all books, A2 additions and Kanji Days have valid 48kbps CBR AI slices with homophone protection",()=>{
+  const c=app(), lookup=c.StudyAudio.findAiClip, books=c.BOOKS_AI_AUDIO;
+  const bookFiles=Object.fromEntries(Object.entries(books.bundles).map(([id,p])=>[id,fs.readFileSync(p)]));
+  const allFiles={...Object.fromEntries(Object.entries(c.IRODORI_VOCAB_AUDIO.bundles).map(([id,p])=>[id,fs.readFileSync(p)])),...bookFiles};
+  function checkSlice(entry){
+    assert.ok(Array.isArray(entry));
+    const [b,offset,size,ms,start]=entry;
+    assert.equal(size, ms*books.bytesPerSec/1000);
+    assert.equal(offset, start*books.bytesPerSec/1000);
+    assert.ok(size>0 && size%144===0 && offset+size<=allFiles[b].length);
+    assert.equal(allFiles[b][offset],0xff);
+    assert.equal(allFiles[b][offset+1]&0xe0,0xe0);
+  }
   const more=c.IrodoriState.allWords().slice(447);
   const clips=more.filter(w=>lookup(w.word,w.id,"ja-JP",w.reading));
-  assert.equal(clips.length,81);
-  for(const w of clips){
+  assert.equal(clips.length,more.length);
+  for(const w of more){
+    checkSlice(lookup(w.word,w.id,"ja-JP",w.reading));
+    checkSlice(lookup(w.meaning,w.id,"vi-VN"));
     assert.equal(lookup(w.word,w.id,"ja-JP","ちがうよみ"),null);
     assert.equal(lookup(w.word,w.id,"vi-VN",w.reading),null);
     assert.equal(lookup(w.word,"custom-1","ja-JP",w.reading),null);
   }
-  for(const [items,count] of [[c.SOUMATOME_N3.vocab,37],[c.KANJI_DAYS.flat(),12]]){
+  for(const l of c.IRODORI_A2){
+    checkSlice(lookup(l.title,undefined,"ja-JP",l.kana));
+  }
+  for(const [items,count] of [[c.SOUMATOME_N3.vocab,360],[c.KANJI_DAYS.flat(),90]]){
     assert.equal(items.filter(w=>lookup(w.word,undefined,"ja-JP",w.reading)).length,count);
+    for(const w of items){
+      checkSlice(lookup(w.word,w.id,"ja-JP",w.reading));
+      checkSlice(lookup(w.meaning,w.id,"vi-VN"));
+    }
+  }
+  // Homograph disambiguation: 空 (から vs そら) and 開く (あく vs ひらく) must have distinct clips
+  assert.notDeepEqual(lookup("空",undefined,"ja-JP","から"),lookup("空",undefined,"ja-JP","そら"));
+  assert.notDeepEqual(lookup("開く",undefined,"ja-JP","あく"),lookup("開く",undefined,"ja-JP","ひらく"));
+  // Shinkanzen drills & 5 Mondai role-voiced clips
+  for(const d of c.SHINKANZEN_N3.drills){
+    checkSlice(lookup(d.audio,d.id,"ja-JP",undefined,{role:"F"}));
+  }
+  for(const it of c.SHINKANZEN_N3.items){
+    if(it.situation) checkSlice(lookup(it.situation,undefined,"ja-JP",undefined,{role:"N",strictRole:true}));
+    if(it.question) checkSlice(lookup(it.question,undefined,"ja-JP",undefined,{role:"N",strictRole:true}));
+    it.lines.forEach((l,idx)=>checkSlice(lookup(l.text,`${it.id}-${idx}`,"ja-JP",undefined,{role:l.sp,strictRole:true})));
   }
 });

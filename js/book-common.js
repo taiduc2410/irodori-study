@@ -149,11 +149,17 @@
     resetLine = null;
   }
 
-  function speakOnce(text, opts) {
+  function speakOnce(text, opts = {}) {
     const settings = voiceSettings();
     const role = opts.role || "N";
+    const saved = settings[role];
     return audio.play(text, {
-      ...opts, role, saved: settings[role], rate: opts.rate || settings.rate, onError: toast
+      ...opts,
+      role,
+      saved,
+      forceTts: opts.forceTts ?? Boolean(saved),
+      rate: opts.rate || settings.rate,
+      onError: toast
     });
   }
 
@@ -170,8 +176,8 @@
       if (token !== speakToken) return false;
       const seg = segments[i];
       onLine?.(i, seg);
-      // Keep the full line and its speaker together, even for a one-word reply.
-      const ok = !seg.text || await speakOnce(seg.text, { role: seg.role, rate, forceTts: true });
+      // Match only speaker-specific AI recordings (M/F/N) so speaker roles stay consistent across lines.
+      const ok = !seg.text || await speakOnce(seg.text, { role: seg.role, rate, strictRole: true });
       if (token !== speakToken) return false;
       if (!ok) {
         stopSpeech();

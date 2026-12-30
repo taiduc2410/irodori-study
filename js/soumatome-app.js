@@ -245,6 +245,7 @@
         <div class="sm-grammar-top">
           <span class="sm-pattern-badge">${esc(g.pattern)}</span>
           <div class="sm-card-tools">
+            <button type="button" class="icon-play-btn" data-speak-jp="${esc(g.pattern)}" title="Nghe mẫu ngữ pháp" aria-label="Nghe mẫu ngữ pháp">🔊</button>
             <button type="button" class="star-btn ${starred ? "active" : ""}" data-star="${esc(g.id)}" aria-label="Đánh dấu">${starred ? "★" : "☆"}</button>
             <button type="button" class="lesson-state-btn ${learned ? "completed" : ""}" data-learn-grammar="${esc(g.id)}">${learned ? "✓ Đã thuộc" : "Đánh dấu thuộc"}</button>
           </div>
@@ -378,7 +379,7 @@
                         <small>${esc(v.reading)}</small>
                       </div>
                       <div class="sm-card-tools">
-                        <button type="button" class="icon-play-btn" data-speak-jp="${esc(v.word)}" data-speak-reading="${esc(v.reading)}" title="Nghe từ vựng" aria-label="Nghe từ vựng">🔊</button>
+                        <button type="button" class="icon-play-btn" data-speak-id="${esc(v.id)}" data-speak-jp="${esc(v.word)}" data-speak-reading="${esc(v.reading)}" title="Nghe từ vựng" aria-label="Nghe từ vựng">🔊</button>
                         <button type="button" class="star-btn ${starred ? "active" : ""}" data-star="${esc(v.id)}" aria-label="Đánh dấu">${starred ? "★" : "☆"}</button>
                         <button type="button" class="lesson-state-btn ${learned ? "completed" : ""}" data-learn-vocab="${esc(v.id)}">${learned ? "✓" : "Nhớ"}</button>
                       </div>
@@ -596,17 +597,17 @@
     renderQuizQuestion();
   }
 
-  function speakJapanese(text, reading) {
+  function speakJapanese(text, reading, wordId) {
     // Preserve the whole sentence for prosody. Only disambiguate readings in this course.
     const sentence = text.replace("山の紅葉", "山のこうよう").replace("梅雨", "つゆ")
       .replace("お腹が空いて", "おなかがすいて").replace("N3に", "エヌさんに")
       .replace("ICカード", "アイシーカード");
-    return tts.speak(text, { reading: reading || (sentence !== text ? sentence : undefined) });
+    return tts.speak(text, { wordId, reading: reading || (sentence !== text ? sentence : undefined) });
   }
 
   function speakFlashcard() {
     const card = fcQueue[0];
-    if (card) speakJapanese(card.speakText, card.speakReading);
+    if (card) speakJapanese(card.speakText, card.speakReading, card.kind === "vocab" ? card.id : undefined);
   }
 
   function speakQuiz(q) {
@@ -721,7 +722,7 @@
       // Audio playback
       const speakBtn = e.target.closest("[data-speak-jp]");
       if (speakBtn) {
-        speakJapanese(speakBtn.dataset.speakJp, speakBtn.dataset.speakReading);
+        speakJapanese(speakBtn.dataset.speakJp, speakBtn.dataset.speakReading, speakBtn.dataset.speakId);
         return;
       }
 

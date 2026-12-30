@@ -633,7 +633,11 @@
     const voices = tts.jaVoices();
     const saved = tts.voiceSettings();
     const makeOpts = role => {
-      const autoLabel = role === "M" ? "Tự động phân vai Nam" : role === "F" ? "Tự động phân vai Nữ" : "Tự động chọn giọng Dẫn truyện";
+      const autoLabel = role === "M"
+        ? "Tự động · Giọng AI Nam chuẩn Nhật (Keita Neural)"
+        : role === "F"
+        ? "Tự động · Giọng AI Nữ chuẩn Nhật (Nanami Neural)"
+        : "Tự động · Giọng AI Dẫn đề JLPT";
       return `<option value="">${autoLabel}</option>` +
         voices.map(v => {
           const g = tts.genderOf(v);
@@ -647,8 +651,8 @@
     $("#voice-select-N").innerHTML = makeOpts("N");
     $("#voice-select-rate").value = String(saved.rate || 1);
     $("#voice-status-note").textContent = voices.length
-      ? `Đã tìm thấy ${voices.length} giọng tiếng Nhật trên thiết bị này.`
-      : "Chưa thấy gói giọng tiếng Nhật (ja-JP) trên hệ thống. Bạn vẫn có thể nghe trọn bộ 18 bài ở mục 'Kho MP3 sẵn có' hoặc cài thêm giọng 日本語 trong Cài đặt máy.";
+      ? `✓ Đang bật sẵn bộ 3 giọng AI Neural chuẩn Nhật (Nam · Nữ · Dẫn đề). Ngoài ra thiết bị có ${voices.length} giọng hệ thống nếu bạn muốn đổi thủ công.`
+      : "✓ Đang bật sẵn bộ 3 giọng AI Neural chuẩn Nhật (Nam: Keita · Nữ: Nanami · Dẫn đề JLPT) phát offline tự nhiên ngay cả khi thiết bị chưa cài gói giọng tiếng Nhật.";
   }
 
   /* ==================== EVENTS & INIT ==================== */
@@ -712,13 +716,13 @@
       if (e.target.closest("#btn-play-drill")) {
         const d = drills.find(x => x.id === activeDrillId);
         if (d) window.DailyStudy?.rememberTask(d.id);
-        if (d) tts.speak(listeningText(d.audio), { role: "F", rate: getSpeed(), forceTts: true });
+        if (d) tts.speak(listeningText(d.audio), { wordId: d.id, role: "F", rate: getSpeed() });
         return;
       }
       if (e.target.closest("#btn-play-drill-slow")) {
         const d = drills.find(x => x.id === activeDrillId);
         if (d) window.DailyStudy?.rememberTask(d.id);
-        if (d) tts.speak(listeningText(d.audio), { role: "F", rate: 0.75, forceTts: true });
+        if (d) tts.speak(listeningText(d.audio), { wordId: d.id, role: "F", rate: 0.75 });
         return;
       }
       const pd = e.target.closest("[data-pick-drill]");
@@ -793,7 +797,7 @@
         const item = items.find(x => x.id === activeItemId);
         const idx = Number(so.dataset.speakOpt);
         if (item?.options?.[idx]) {
-          tts.speak(`${idx + 1}番。${listeningText(item.options[idx])}`, { role: so.dataset.speakRole || "N", rate: getSpeed(), forceTts: true });
+          tts.speak(`${idx + 1}番。${listeningText(item.options[idx])}`, { role: so.dataset.speakRole || "N", rate: getSpeed() });
         }
         return;
       }
@@ -823,7 +827,7 @@
         const keyPhrase = raw.classList.contains("sk-keyphrase-chip");
         const text = raw.dataset.speakRaw;
         const reading = keyPhrase && text === "空く" ? "あく" : undefined;
-        tts.speak(listeningText(text), { role, reading, rate: getSpeed(), forceTts: !keyPhrase });
+        tts.speak(listeningText(text), { role, reading, rate: getSpeed() });
         return;
       }
 
@@ -862,12 +866,14 @@
     });
     $("#close-voice-dialog").addEventListener("click", () => $("#voice-dialog").close());
     $("#btn-test-male").addEventListener("click", () => {
-      tts.setVoiceSettings({ M: $("#voice-select-M").value, rate: Number($("#voice-select-rate").value) });
-      tts.speak("こんにちは。明日の会議の準備は、もう終わりましたよ。", { role: "M", forceTts: true });
+      const mVal = $("#voice-select-M").value;
+      tts.setVoiceSettings({ M: mVal, rate: Number($("#voice-select-rate").value) });
+      tts.speak("こんにちは。明日の会議の準備は、もう終わりましたよ。", { role: "M", forceTts: Boolean(mVal) });
     });
     $("#btn-test-female").addEventListener("click", () => {
-      tts.setVoiceSettings({ F: $("#voice-select-F").value, rate: Number($("#voice-select-rate").value) });
-      tts.speak("ありがとうございます。じゃあ、会議室の予約を確認しておきますね。", { role: "F", forceTts: true });
+      const fVal = $("#voice-select-F").value;
+      tts.setVoiceSettings({ F: fVal, rate: Number($("#voice-select-rate").value) });
+      tts.speak("ありがとうございます。じゃあ、会議室の予約を確認しておきますね。", { role: "F", forceTts: Boolean(fVal) });
     });
     $("#voice-form").addEventListener("submit", e => {
       e.preventDefault();
