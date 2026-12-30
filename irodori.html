@@ -15,18 +15,19 @@
   <link rel="stylesheet" href="styles/tokens.css">
   <link rel="stylesheet" href="styles/app.css">
   <script>try{var t=localStorage.getItem("irodori-theme-v1");if(t==="dark"||t==="light")document.documentElement.dataset.theme=t}catch(e){}</script>
-  <script src="data/lessons.js" defer></script>
+  <script src="data/lessons.js?v=3" defer></script>
   <script src="data/media.js" defer></script>
   <script src="data/vocab-audio.js?v=2" defer></script>
   <script src="js/utils.js" defer></script>
   <script src="js/state.js" defer></script>
-  <script src="js/speech.js?v=2" defer></script>
+  <script src="js/audio.js?v=3" defer></script>
+  <script src="js/speech.js?v=3" defer></script>
   <script src="js/views/home.js" defer></script>
-  <script src="js/views/lessons.js" defer></script>
+  <script src="js/views/lessons.js?v=3" defer></script>
   <script src="js/views/kaiwa.js" defer></script>
   <script src="js/views/review.js" defer></script>
   <script src="js/views/vocabulary.js" defer></script>
-  <script src="js/app.js" defer></script>
+  <script src="js/app.js?v=3" defer></script>
 </head>
 <body>
   <div class="app-shell">
@@ -206,7 +207,7 @@
           <span class="result-count" id="lesson-result-count"></span>
         </div>
         <div class="lesson-grid" id="lesson-grid"></div>
-        <footer class="footer-note">Tài liệu và âm thanh đã được lưu trên thiết bị; app không cần kết nối Internet để học.</footer>
+        <footer class="footer-note">Để nghe offline, lưu tài liệu và MP3 trên máy. Từ tự thêm cần giọng Nhật đã tải về.</footer>
       </section>
 
       <!-- ==================== KAIWA VIEW ==================== -->
@@ -411,7 +412,7 @@
                 </div>
                 <span class="ai-voice-badge" title="Giọng AI Neural Nhật (Nanami) &amp; Việt (Hoài My)">✦ AI Voice</span>
               </div>
-              <p class="widget-sub">Ghép sẵn thành 1 bản audio liền mạch bằng giọng AI tự nhiên — hỗ trợ <strong>tắt màn hình iPhone vẫn phát nền</strong> và <strong>lặp lại liên tục</strong> khi ngủ.</p>
+              <p class="widget-sub">Các từ có MP3 được ghép để <strong>phát nền</strong> khi thiết bị cho phép. Nếu có từ tự thêm, hãy giữ màn hình mở.</p>
               <div class="paced-now-playing hidden" id="paced-now-playing">
                 <small id="paced-word-kana"></small>
                 <b id="paced-word-jp"></b>

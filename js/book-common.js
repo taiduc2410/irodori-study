@@ -124,120 +124,8 @@
     };
   }
 
-  /* ---------- Reuse existing offline AI Neural MP3 bundle when available ---------- */
-  const aiBundleCache = new Map();
-  let sharedAudioEl = null;
-  let sharedBlobUrl = null;
-  let sharedStopWatch = null;
-
-  function stopSharedAudio() {
-    if (!sharedAudioEl) return;
-    if (sharedStopWatch) {
-      sharedAudioEl.removeEventListener("timeupdate", sharedStopWatch);
-      sharedStopWatch = null;
-    }
-    sharedAudioEl.pause();
-  }
-
-  async function tryPlayPrebundledAi(text, rate = 1) {
-    const catalog = window.IRODORI_VOCAB_AUDIO;
-    if (!catalog || !text) return false;
-    const entry = catalog.text?.[text] || catalog.text?.[String(text).trim()];
-    if (!entry) return false;
-    const [lessonNum, offset, length, durMs, startMs] = entry;
-    const url = catalog.bundles?.[lessonNum];
-    if (!url) return false;
-
-    if (!sharedAudioEl) {
-      sharedAudioEl = new Audio();
-      sharedAudioEl.preload = "auto";
-    }
-    stopSharedAudio();
-
-    try {
-      let buf = aiBundleCache.get(lessonNum);
-      if (!buf) {
-        const res = await fetch(`${url}?v2`);
-        if (!res.ok) throw new Error("fetch failed");
-        buf = await res.arrayBuffer();
-        aiBundleCache.set(lessonNum, buf);
-      }
-      const slice = buf.slice(offset, offset + length);
-      if (sharedBlobUrl) URL.revokeObjectURL(sharedBlobUrl);
-      sharedBlobUrl = URL.createObjectURL(new Blob([slice], { type: "audio/mpeg" }));
-      sharedAudioEl.src = sharedBlobUrl;
-      sharedAudioEl.playbackRate = rate;
-      await sharedAudioEl.play();
-      return true;
-    } catch {
-      // Fallback for file:// where fetch() is blocked by CORS
-      try {
-        const startSec = (startMs || 0) / 1000;
-        const endSec = startSec + (durMs || 1500) / 1000;
-        sharedAudioEl.src = url;
-        sharedAudioEl.playbackRate = rate;
-        await new Promise((resolve, reject) => {
-          sharedAudioEl.addEventListener("loadedmetadata", () => {
-            sharedAudioEl.currentTime = startSec;
-            resolve();
-          }, { once: true });
-          sharedAudioEl.addEventListener("error", reject, { once: true });
-          sharedAudioEl.load();
-        });
-        sharedStopWatch = () => {
-          if (sharedAudioEl.currentTime >= endSec - 0.02) stopSharedAudio();
-        };
-        sharedAudioEl.addEventListener("timeupdate", sharedStopWatch);
-        await sharedAudioEl.play();
-        return true;
-      } catch {
-        return false;
-      }
-    }
-  }
-
-  /* ---------- Japanese TTS (Web Speech API, free & offline-capable) ---------- */
-  const FEMALE = ["nanami", "kyoko", "haruka", "ayumi", "sayaka", "mayu", "aoi", "shiori", "o-ren", "female", "mizuki", "hikari", "misaki"];
-  const MALE = ["keita", "otoya", "ichiro", "daichi", "naoki", "hattori", "male", "takumi", "kenji", "show"];
-  let voiceCache = [];
-  const voiceListeners = new Set();
-  const ttsSupported = "speechSynthesis" in window;
-
-  function refreshVoices() {
-    if (!ttsSupported) return [];
-    const list = window.speechSynthesis.getVoices() || [];
-    if (list.length) {
-      voiceCache = list;
-      voiceListeners.forEach(fn => fn());
-    }
-    return voiceCache;
-  }
-  if (ttsSupported) {
-    refreshVoices();
-    window.speechSynthesis.addEventListener?.("voiceschanged", refreshVoices);
-  }
-
-  function jaVoices() {
-    const list = voiceCache.length ? voiceCache : refreshVoices();
-    const score = v => {
-      const n = (v.name || "").toLowerCase();
-      let s = 0;
-      if (n.includes("natural") || n.includes("online")) s += 40;
-      if (n.includes("nanami") || n.includes("keita")) s += 30;
-      if (n.includes("google")) s += 20;
-      return s;
-    };
-    return list
-      .filter(v => (v.lang || "").toLowerCase().replace("_", "-").startsWith("ja"))
-      .sort((a, b) => score(b) - score(a));
-  }
-
-  const genderOf = v => {
-    const n = (v?.name || "").toLowerCase();
-    if (MALE.some(k => n.includes(k))) return "M";
-    if (FEMALE.some(k => n.includes(k))) return "F";
-    return "?";
-  };
+  const audio = window.StudyAudio;
+  const jaVoices = () => audio.getVoicesFor("ja");
 
   function voiceSettings() {
     return load(VOICE_KEY, { M: "", F: "", N: "", rate: 1 });
@@ -247,108 +135,64 @@
     save(VOICE_KEY, { ...voiceSettings(), ...patch });
   }
 
-  /* Returns { voice, pitch } for a speaker role: "M" male, "F" female, "N" narrator */
   function voiceFor(role = "N") {
-    const all = jaVoices();
-    const saved = voiceSettings();
-    const byUri = uri => all.find(v => v.voiceURI === uri || v.name === uri);
-    if (saved[role] && byUri(saved[role])) return { voice: byUri(saved[role]), pitch: 1 };
-    const males = all.filter(v => genderOf(v) === "M");
-    const females = all.filter(v => genderOf(v) !== "M");
-    if (role === "M") {
-      if (males.length) return { voice: males[0], pitch: 1 };
-      return { voice: all[0] || null, pitch: 0.72 };
-    }
-    if (role === "F") {
-      if (females.length) return { voice: females[0], pitch: 1.06 };
-      return { voice: all[0] || null, pitch: 1.24 };
-    }
-    if (females.length > 1) return { voice: females[1], pitch: 1 };
-    return { voice: females[0] || all[0] || null, pitch: 0.96 };
+    return { voice: audio.pick("ja", voiceSettings()[role], role), pitch: 1 };
   }
 
   let speakToken = 0;
+  let resetLine = null;
 
   function stopSpeech() {
     speakToken++;
-    stopSharedAudio();
-    if (ttsSupported) window.speechSynthesis.cancel();
+    audio.stop();
+    resetLine?.(-1, null, false);
+    resetLine = null;
   }
 
-  function speakOnce(text, { role = "N", rate } = {}) {
-    return new Promise(resolve => {
-      if (!ttsSupported || !text) return resolve(false);
-      const u = new SpeechSynthesisUtterance(text);
-      const { voice, pitch } = voiceFor(role);
-      u.lang = "ja-JP";
-      if (voice) u.voice = voice;
-      u.pitch = pitch;
-      u.rate = Number(rate || voiceSettings().rate || 1);
-      let finished = false;
-      const done = ok => {
-        if (finished) return;
-        finished = true;
-        clearTimeout(guard);
-        resolve(ok);
-      };
-      const guard = setTimeout(() => done(true), (String(text).length * 260) / u.rate + 4000);
-      u.onend = () => done(true);
-      u.onerror = () => done(false);
-      window.speechSynthesis.speak(u);
+  function speakOnce(text, opts) {
+    const settings = voiceSettings();
+    const role = opts.role || "N";
+    return audio.play(text, {
+      ...opts, role, saved: settings[role], rate: opts.rate || settings.rate, onError: toast
     });
   }
 
-  function wait(ms, token) {
-    return new Promise(resolve => {
-      const id = setTimeout(resolve, ms);
-      if (token !== speakToken) { clearTimeout(id); resolve(); }
-    });
-  }
-
-  /* Speak one text now: tries prebundled AI audio first (if single word/sentence matches), else browser TTS */
-  async function speak(text, opts = {}) {
+  function speak(text, opts = {}) {
     stopSpeech();
-    const rate = Number(opts.rate || voiceSettings().rate || 1);
-    if (!opts.forceTts && await tryPlayPrebundledAi(text, rate)) {
-      return true;
-    }
-    if (!ttsSupported) {
-      toast("Trình duyệt chưa hỗ trợ giọng đọc tiếng Nhật.");
-      return false;
-    }
-    if (!jaVoices().length) toast("Thiết bị chưa có giọng tiếng Nhật – hãy cài giọng 日本語 trong cài đặt hệ thống.");
-    return speakOnce(text, { ...opts, rate });
+    return speakOnce(text, opts);
   }
 
-  /* Speak a multi-segment script: [{ role, text, pause, meta }] ; calls onLine(index, seg) ; resolves true if completed */
   async function speakScript(segments, { rate, onLine } = {}) {
     stopSpeech();
     const token = speakToken;
-    if (!ttsSupported) {
-      toast("Trình duyệt chưa hỗ trợ giọng đọc tiếng Nhật.");
-      return false;
-    }
-    if (!jaVoices().length) toast("Thiết bị chưa có giọng tiếng Nhật – hãy cài giọng 日本語 trong cài đặt hệ thống.");
+    resetLine = onLine;
     for (let i = 0; i < segments.length; i++) {
       if (token !== speakToken) return false;
       const seg = segments[i];
       onLine?.(i, seg);
-      if (seg.text) await speakOnce(seg.text, { role: seg.role, rate });
+      // Keep the full line and its speaker together, even for a one-word reply.
+      const ok = !seg.text || await speakOnce(seg.text, { role: seg.role, rate, forceTts: true });
       if (token !== speakToken) return false;
-      await wait(seg.pause ?? 450, token);
+      if (!ok) {
+        stopSpeech();
+        return false;
+      }
+      await new Promise(resolve => setTimeout(resolve, seg.pause ?? 450));
     }
-    onLine?.(-1, null);
-    return token === speakToken;
+    if (token !== speakToken) return false;
+    resetLine = null;
+    onLine?.(-1, null, true);
+    return true;
   }
 
   window.BookCommon = {
     $, $$, esc, shuffle, toast, load, save,
     initTheme, initDialogs, initRouter,
     tts: {
-      supported: ttsSupported,
-      jaVoices, genderOf, voiceFor, voiceSettings, setVoiceSettings,
+      supported: audio.supported,
+      jaVoices, genderOf: audio.genderOf, voiceFor, voiceSettings, setVoiceSettings,
       speak, speakScript, stop: stopSpeech,
-      onVoices(fn) { voiceListeners.add(fn); return () => voiceListeners.delete(fn); }
+      onVoices: audio.onVoices
     }
   };
 })();

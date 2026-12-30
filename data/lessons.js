@@ -249,7 +249,7 @@ window.IRODORI_LESSONS = [
         pattern: "V-ないで、V2",
         meaning: "Làm V2 mà không làm V1",
         example: "しょうゆをつけないで、そのまま食べてください。",
-        reading: "しょうゆをつけないで、そのまま食べてください。",
+        reading: "しょうゆをつけないで、そのままたべてください。",
         translation: "Hãy ăn nguyên vị mà không chấm nước tương."
       },
       {

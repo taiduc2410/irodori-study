@@ -1,101 +1,22 @@
 (() => {
+  const audio = window.StudyAudio;
+  const { refreshVoices, getVoicesFor, loadBundle, findAiClip, fetchArrayBuffer } = audio;
+  const getCatalog = () => window.IRODORI_VOCAB_AUDIO;
+  const isSupported = () => audio.supported;
   let pacedSession = null;
-  let cachedVoices = [];
-  const voiceListeners = new Set();
-
-  // AI Neural Audio Bundle cache (lessonNum -> ArrayBuffer)
-  const bundleCache = new Map();
   let silenceBuffer = null;
-  let singleAudioEl = null;
-  let singleBlobUrl = null;
-  let singleStopHandler = null;
-
-  function getCatalog() {
-    return window.IRODORI_VOCAB_AUDIO || null;
-  }
-
-  function isSupported() {
-    return "speechSynthesis" in window;
-  }
-
-  function refreshVoices() {
-    if (!isSupported()) return [];
-    const list = window.speechSynthesis.getVoices();
-    if (list && list.length) {
-      cachedVoices = list;
-      voiceListeners.forEach(fn => fn(cachedVoices));
-    }
-    return cachedVoices;
-  }
-
-  if (isSupported()) {
-    refreshVoices();
-    window.speechSynthesis.addEventListener?.("voiceschanged", refreshVoices);
-  }
-
-  function scoreVoice(voice, prefix) {
-    const name = (voice.name || "").toLowerCase();
-    const lang = (voice.lang || "").toLowerCase();
-    let score = 0;
-    if (lang.startsWith(prefix)) score += 100;
-    if (prefix === "vi") {
-      if (name.includes("hoaimy") || name.includes("namminh")) score += 50;
-      if (name.includes("natural") || name.includes("online")) score += 40;
-      if (name.includes("google") && name.includes("tiếng việt")) score += 45;
-    } else if (prefix === "ja") {
-      if (name.includes("nanami") || name.includes("keita")) score += 50;
-      if (name.includes("natural") || name.includes("online")) score += 40;
-      if (name.includes("google") && name.includes("日本語")) score += 45;
-    }
-    return score;
-  }
-
-  function getVoicesFor(prefix) {
-    const voices = cachedVoices.length ? cachedVoices : refreshVoices();
-    return voices
-      .filter(v => (v.lang || "").toLowerCase().startsWith(prefix))
-      .sort((a, b) => scoreVoice(b, prefix) - scoreVoice(a, prefix));
-  }
 
   function hasVietnameseVoice() {
-    return Boolean(getCatalog()) || getVoicesFor("vi").length > 0;
+    return Boolean(getCatalog()?.vi) || getVoicesFor("vi").length > 0;
   }
 
-  function pickVoice(language) {
-    const prefix = language.split("-")[0].toLowerCase();
-    const candidates = getVoicesFor(prefix);
-    if (!candidates.length) return null;
-    const savedURI =
-      prefix === "vi"
-        ? window.IrodoriState?.state.viVoiceURI
-        : window.IrodoriState?.state.jaVoiceURI;
-    if (savedURI) {
-      const exact = candidates.find(v => v.voiceURI === savedURI || v.name === savedURI);
-      if (exact) return exact;
-    }
-    return candidates[0];
+  function savedVoice(lang) {
+    const state = window.IrodoriState?.state;
+    return lang === "vi-VN" ? state?.viVoiceURI : state?.jaVoiceURI;
   }
 
-  const AUDIO_VER = "v2";
-
-  async function fetchArrayBuffer(url) {
-    const sep = url.includes("?") ? "&" : "?";
-    const res = await fetch(`${url}${sep}${AUDIO_VER}`);
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    return res.arrayBuffer();
-  }
-
-  async function loadBundle(lessonNum) {
-    if (bundleCache.has(lessonNum)) return bundleCache.get(lessonNum);
-    const catalog = getCatalog();
-    const url = catalog?.bundles?.[lessonNum];
-    if (!url) throw new Error("Missing bundle");
-    const promise = fetchArrayBuffer(url).catch(err => {
-      bundleCache.delete(lessonNum);
-      throw err;
-    });
-    bundleCache.set(lessonNum, promise);
-    return promise;
+  function pickVoice(lang) {
+    return audio.pick(lang === "vi-VN" ? "vi" : "ja", savedVoice(lang));
   }
 
   async function loadSilence() {
@@ -106,113 +27,15 @@
     return silenceBuffer;
   }
 
-  function findAiClip(text, wordId, lang = "ja-JP") {
-    const catalog = getCatalog();
-    if (!catalog) return null;
-    const isVi = lang.toLowerCase().startsWith("vi");
-    if (wordId) {
-      const entry = isVi ? catalog.vi?.[wordId] : catalog.ja?.[wordId];
-      if (entry) return entry;
-    }
-    if (!isVi && text) {
-      return catalog.text?.[text] || catalog.text?.[String(text).trim()] || null;
-    }
-    return null;
-  }
-
-  function getSingleAudioEl() {
-    if (!singleAudioEl) {
-      singleAudioEl = new Audio();
-      singleAudioEl.preload = "auto";
-    }
-    return singleAudioEl;
-  }
-
-  function stopSingleAudio() {
-    if (!singleAudioEl) return;
-    if (singleStopHandler) {
-      singleAudioEl.removeEventListener("timeupdate", singleStopHandler);
-      singleStopHandler = null;
-    }
-    singleAudioEl.pause();
-  }
-
-  function speakWithBrowserTTS(text, { lang = "ja-JP", rate, onError } = {}) {
-    if (!isSupported()) {
-      onError?.("Trình duyệt này chưa hỗ trợ phát âm.");
-      return;
-    }
-    window.speechSynthesis.cancel();
-    const utterance = new SpeechSynthesisUtterance(text);
-    utterance.lang = lang;
-    utterance.rate = rate || window.IrodoriState?.state.speechRate || 0.9;
-    const voice = pickVoice(lang);
-    if (voice) utterance.voice = voice;
-    utterance.onerror = event => {
-      if (event.error !== "interrupted" && event.error !== "canceled") {
-        onError?.("Không phát được giọng đọc trên thiết bị này.");
-      }
-    };
-    window.speechSynthesis.speak(utterance);
-  }
-
-  async function playAiClip(entry, rate) {
-    const catalog = getCatalog();
-    const [lessonNum, offset, length, durMs, startMs] = entry;
-    const audio = getSingleAudioEl();
-    stopSingleAudio();
-
-    try {
-      const buf = await loadBundle(lessonNum);
-      const slice = buf.slice(offset, offset + length);
-      if (singleBlobUrl) URL.revokeObjectURL(singleBlobUrl);
-      singleBlobUrl = URL.createObjectURL(new Blob([slice], { type: "audio/mpeg" }));
-      audio.src = singleBlobUrl;
-      audio.playbackRate = rate;
-      await audio.play();
-      return true;
-    } catch {
-      // Fallback for file:// where fetch() is blocked by CORS: seek directly inside the bundle MP3
-      try {
-        const bundleUrl = catalog.bundles[lessonNum];
-        const startSec = (startMs || 0) / 1000;
-        const endSec = startSec + (durMs || 1500) / 1000;
-        audio.src = bundleUrl;
-        audio.playbackRate = rate;
-        await new Promise((resolve, reject) => {
-          const onMeta = () => {
-            audio.currentTime = startSec;
-            resolve();
-          };
-          audio.addEventListener("loadedmetadata", onMeta, { once: true });
-          audio.addEventListener("error", reject, { once: true });
-          audio.load();
-        });
-        singleStopHandler = () => {
-          if (audio.currentTime >= endSec - 0.02) {
-            stopSingleAudio();
-          }
-        };
-        audio.addEventListener("timeupdate", singleStopHandler);
-        await audio.play();
-        return true;
-      } catch {
-        return false;
-      }
-    }
-  }
-
-  function speak(text, { wordId, lang = "ja-JP", rate, onError } = {}) {
+  function speak(text, { wordId, reading, lang = "ja-JP", rate, onError } = {}) {
     stopPaced(false);
-    const playbackRate = rate || window.IrodoriState?.state.speechRate || 0.95;
-    const clip = findAiClip(text, wordId, lang);
-    if (clip) {
-      playAiClip(clip, playbackRate).then(ok => {
-        if (!ok) speakWithBrowserTTS(text, { lang, rate: playbackRate, onError });
-      });
-      return;
+    if (lang === "ja-JP" && wordId && !reading) {
+      reading = window.IrodoriState?.allWords().find(w => w.id === wordId)?.reading;
     }
-    speakWithBrowserTTS(text, { lang, rate: playbackRate, onError });
+    return audio.play(text, {
+      wordId, reading, lang, onError, saved: savedVoice(lang),
+      rate: rate || window.IrodoriState?.state.speechRate || 0.95
+    });
   }
 
   /* ==================== BACKGROUND & SLEEP-LOOP AUDIO TRACK ENGINE ==================== */
@@ -247,6 +70,9 @@
     try {
       navigator.mediaSession.metadata = null;
       navigator.mediaSession.playbackState = "none";
+      for (const name of ["play", "pause", "stop", "seekbackward", "seekforward"]) {
+        navigator.mediaSession.setActionHandler(name, null);
+      }
     } catch {}
   }
 
@@ -268,7 +94,8 @@
       URL.revokeObjectURL(session.blobUrl);
     }
     session.fallbackStop?.();
-    if (isSupported()) window.speechSynthesis.cancel();
+    audio.stop();
+    session.callbacks?.onTrackReady?.(false);
     clearMediaSession();
     pacedSession = null;
     if (notify) {
@@ -304,7 +131,8 @@
 
   function setPacedRate(rate) {
     if (pacedSession?.audioEl) {
-      pacedSession.audioEl.playbackRate = Number(rate) || 1;
+      pacedSession.rate = Number(rate) || 1;
+      pacedSession.audioEl.playbackRate = pacedSession.rate;
     }
   }
 
@@ -321,7 +149,7 @@
       return;
     }
 
-    stopSingleAudio();
+    audio.stop();
     stopPaced(false);
 
     const audioEl = options.audioEl || new Audio();
@@ -339,6 +167,7 @@
       audioEl,
       blobUrl: null,
       loop,
+      rate, repeatJa,
       loopCount: 1,
       lastTime: 0,
       stopped: false,
@@ -353,9 +182,30 @@
     callbacks?.onProgress?.(0, words.length);
     callbacks?.onStatus?.("Đang ghép âm thanh AI phát nền cho phiên nghe...");
 
-    // IMPORTANT for iOS Safari: Prime the <audio> element synchronously inside the user tap gesture
-    // so iOS allows playback after the async fetch finishes and keeps playing on Lock Screen!
-    if (catalog?.silenceUrl) {
+    // Sleep timer setup
+    const checkSleepExpired = () => {
+      if (session.sleepDeadline && Date.now() >= session.sleepDeadline) {
+        stopPaced(false);
+        callbacks?.onStatus?.("Đã tự động dừng theo hẹn giờ ngủ. Chúc bạn ngủ ngon! 🌙");
+        callbacks?.onSleepRemain?.("");
+        return true;
+      }
+      return false;
+    };
+
+    if (session.sleepDeadline) {
+      session.sleepTimer = setTimeout(checkSleepExpired, sleepMinutes * 60000);
+      session.countdownInterval = setInterval(() => {
+        if (checkSleepExpired()) return;
+        callbacks?.onSleepRemain?.(formatRemain(session.sleepDeadline - Date.now()));
+      }, 1000);
+      callbacks?.onSleepRemain?.(formatRemain(session.sleepDeadline - Date.now()));
+    } else {
+      callbacks?.onSleepRemain?.("");
+    }
+
+    // Prime the track inside the tap handler for Safari.
+    if (catalog?.silenceUrl && location.protocol !== "file:") {
       try {
         audioEl.src = catalog.silenceUrl;
         audioEl.loop = false;
@@ -363,8 +213,8 @@
       } catch {}
     }
 
-    // Try building a single seamless continuous AI Neural MP3 track (works 100% locked on iOS/Android!)
-    if (catalog) {
+    // Use one lock-screen track only when every requested clip is available.
+    if (catalog && location.protocol !== "file:") {
       try {
         const neededLessons = new Set();
         const playableWords = [];
@@ -378,7 +228,9 @@
           }
         }
 
-        if (!playableWords.length) throw new Error("No AI clips in scope");
+        if (playableWords.length !== words.length || (readVi && playableWords.some(w => !w.viClip))) {
+          throw new Error("Mixed playlist");
+        }
 
         const [silBuf] = await Promise.all([
           loadSilence(),
@@ -396,6 +248,7 @@
         for (let i = 0; i < playableWords.length; i++) {
           const { word, jaClip, viClip } = playableWords[i];
           const jaBundle = await loadBundle(jaClip[0]);
+          if (jaClip[1] + jaClip[2] > jaBundle.byteLength) throw new Error("Incomplete JA clip");
           const jaSlice = jaBundle.slice(jaClip[1], jaClip[1] + jaClip[2]);
           const jaDurMs = jaClip[3] || 1400;
 
@@ -418,6 +271,7 @@
           const viStart = cursorMs / 1000;
           if (readVi && viClip) {
             const viBundle = await loadBundle(viClip[0]);
+            if (viClip[1] + viClip[2] > viBundle.byteLength) throw new Error("Incomplete VI clip");
             const viSlice = viBundle.slice(viClip[1], viClip[1] + viClip[2]);
             const viDurMs = viClip[3] || 1400;
             parts.push(viSlice);
@@ -446,30 +300,8 @@
 
         audioEl.pause();
         audioEl.src = blobUrl;
-        audioEl.loop = loop;
-        audioEl.playbackRate = rate;
-
-        // Sleep timer setup
-        const checkSleepExpired = () => {
-          if (session.sleepDeadline && Date.now() >= session.sleepDeadline) {
-            stopPaced(false);
-            callbacks?.onStatus?.("Đã tự động dừng theo hẹn giờ ngủ. Chúc bạn ngủ ngon! 🌙");
-            callbacks?.onSleepRemain?.("");
-            return true;
-          }
-          return false;
-        };
-
-        if (session.sleepDeadline) {
-          session.sleepTimer = setTimeout(checkSleepExpired, sleepMinutes * 60000);
-          session.countdownInterval = setInterval(() => {
-            if (checkSleepExpired()) return;
-            callbacks?.onSleepRemain?.(formatRemain(session.sleepDeadline - Date.now()));
-          }, 1000);
-          callbacks?.onSleepRemain?.(formatRemain(session.sleepDeadline - Date.now()));
-        } else {
-          callbacks?.onSleepRemain?.("");
-        }
+        audioEl.loop = session.loop;
+        audioEl.playbackRate = session.rate;
 
         const syncDisplay = () => {
           if (session.stopped || pacedSession !== session) return;
@@ -525,58 +357,73 @@
         );
 
         await audioEl.play();
-        callbacks?.onTrackReady?.(true);
+        if (!session.stopped) callbacks?.onTrackReady?.(true);
         return;
       } catch (err) {
-        // If fetch() failed (e.g. file:// protocol on PC), fall through to sequential browser fallback
+        // Mixed list or unreadable track. Preserve word order in sequential mode.
         if (session.stopped || pacedSession !== session) return;
       }
     }
 
-    // Fallback (only for custom-only word lists or file:// desktop without server)
-    callbacks?.onStatus?.("Đang dùng chế độ đọc từng từ (hãy mở bản web HTTPS trên iPhone để phát nền khi tắt màn hình).");
-    runSequentialFallback(session, words, delaySec, readVi, loop, callbacks);
+    audioEl.onplay = audioEl.onpause = audioEl.ontimeupdate = audioEl.onended = null;
+    audioEl.pause();
+    clearMediaSession();
+    callbacks?.onTrackReady?.(false);
+    callbacks?.onStatus?.("Đọc từng từ. Hãy giữ màn hình mở.");
+    return runSequentialFallback(session, words, delaySec, readVi, callbacks);
   }
 
-  async function runSequentialFallback(session, words, delaySec, readVi, loop, callbacks) {
+  async function runSequentialFallback(session, words, delaySec, readVi, callbacks) {
     let paused = false;
-    let resumeFn = null;
+    let resume;
+    let wake;
     session.fallbackToggle = () => {
       paused = !paused;
       callbacks?.onControlsChange?.(true, paused);
-      if (!paused && resumeFn) { resumeFn(); resumeFn = null; }
+      if (!paused) resume?.();
     };
     session.fallbackStop = () => {
       paused = false;
-      if (resumeFn) { resumeFn(); resumeFn = null; }
+      resume?.();
+      wake?.();
+    };
+    // Pause at the next boundary so a delayed word cannot replace a newer session.
+    const wait = async ms => {
+      if (ms && !session.stopped) await new Promise(resolve => {
+        const id = setTimeout(resolve, ms);
+        wake = () => { clearTimeout(id); resolve(); };
+      });
+      if (paused) await new Promise(resolve => { resume = resolve; });
+      return !session.stopped;
     };
 
-    const waitMs = ms => new Promise(resolve => {
-      const id = setTimeout(resolve, ms);
-      if (session.stopped) { clearTimeout(id); resolve(); }
-    });
-
+    let viFailed = false;
     do {
-      for (let i = 0; i < words.length; i++) {
-        if (paused) await new Promise(r => { resumeFn = r; });
+      for (const [i, word] of words.entries()) {
+        if (paused && !await wait()) return;
         if (session.stopped) return;
-        const w = words[i];
-        callbacks?.onWord?.(w, i, words.length, false);
+        const play = lang => audio.play(lang === "ja-JP" ? word.word : word.meaning, {
+          wordId: word.id, reading: word.reading, lang, rate: session.rate,
+          saved: savedVoice(lang), onError: callbacks?.onError
+        });
+        callbacks?.onWord?.(word, i, words.length, false);
         callbacks?.onProgress?.(i + 1, words.length);
-        callbacks?.onStatus?.(`Từ ${i + 1}/${words.length} · Đang đọc tiếng Nhật`);
-        const jaClip = findAiClip(w.word, w.id, "ja-JP");
-        if (jaClip) await playAiClip(jaClip, window.IrodoriState?.state.speechRate || 0.95);
-        else speakWithBrowserTTS(w.reading || w.word, { lang: "ja-JP" });
-
-        await waitMs(delaySec * 1000);
-        if (session.stopped) return;
-
-        callbacks?.onWord?.(w, i, words.length, true);
-        if (readVi) {
-          const viClip = findAiClip(w.meaning, w.id, "vi-VN");
-          if (viClip) await playAiClip(viClip, 1);
-          await waitMs(1800);
+        callbacks?.onStatus?.(`Từ ${i + 1}/${words.length} · Đọc từng từ · Giữ màn hình mở`);
+        for (let n = 0; n < session.repeatJa; n++) {
+          if (n && !await wait(500)) return;
+          if (!await play("ja-JP")) {
+            if (session.stopped) return;
+            stopPaced(false);
+            callbacks?.onStatus?.(`Đã dừng vì không phát được tiếng Nhật cho ${word.word}.`);
+            return;
+          }
         }
+        if (!await wait(delaySec * 1000)) return;
+        callbacks?.onWord?.(word, i, words.length, true);
+        if (readVi && word.meaning && (!viFailed || findAiClip(word.meaning, word.id, "vi-VN"))) {
+          if (!await play("vi-VN")) viFailed = true;
+        }
+        if (!await wait(readVi ? 1500 : 500)) return;
       }
     } while (session.loop && !session.stopped);
 
@@ -600,9 +447,6 @@
     setPacedLoop,
     setPacedRate,
     isPacedActive: () => Boolean(pacedSession),
-    onVoicesChanged(fn) {
-      voiceListeners.add(fn);
-      return () => voiceListeners.delete(fn);
-    }
+    onVoicesChanged: audio.onVoices
   };
 })();

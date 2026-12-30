@@ -257,6 +257,7 @@
       if (sound) {
         window.IrodoriSpeech.speak(sound.dataset.speak, {
           wordId: sound.dataset.wordId,
+          reading: sound.dataset.reading,
           onError: showToast
         });
       }

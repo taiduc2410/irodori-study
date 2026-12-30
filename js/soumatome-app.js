@@ -453,7 +453,8 @@
       sub: `${v.kind} · ${v.dayTitle}`,
       back: v.meaning,
       example: `${v.ex} — ${v.exVi}`,
-      speakText: v.word
+      speakText: v.word,
+      speakReading: v.reading
     };
   }
 
@@ -589,13 +590,33 @@
     renderQuizQuestion();
   }
 
-  function getCompletedSentenceForTts(q) {
-    const ansText = q.options[q.answer] || "";
-    const cleaned = String(q.q || "").replace(/^（[^）]+）/, "").replace(/下線の言葉の読み方は？\s*/, "");
-    if (cleaned.includes("＝（　　）")) {
-      return cleaned.split("＝")[0].trim();
+  function speakJapanese(text, reading) {
+    // Preserve the whole sentence for prosody. Only disambiguate readings in this course.
+    const sentence = text.replace("山の紅葉", "山のこうよう").replace("梅雨", "つゆ")
+      .replace("お腹が空いて", "おなかがすいて").replace("N3に", "エヌさんに")
+      .replace("ICカード", "アイシーカード");
+    return tts.speak(text, { reading: reading || (sentence !== text ? sentence : undefined) });
+  }
+
+  function speakFlashcard() {
+    const card = fcQueue[0];
+    if (card) speakJapanese(card.speakText, card.speakReading);
+  }
+
+  function speakQuiz(q) {
+    const answer = q.options[q.answer];
+    const prompt = q.q.replace(/^（[^）]*[a-zA-Z][^）]*）/, "").replace(/下線の言葉の読み方は？\s*/, "");
+    if (prompt.includes("＝（　　）")) {
+      return tts.speak(prompt.split("＝")[0].trim(), { reading: answer });
     }
-    return cleaned.replace("（　　）", ansText);
+    const sentence = prompt.replace("（　　）", answer);
+    if (/^A[：「]/.test(sentence)) {
+      const lines = sentence.split(/\s*B：?/);
+      return tts.speakScript(lines.map((text, i) => ({
+        role: i ? "F" : "M", text: text.replace(/^A：?/, "").replace(/[「」]/g, "")
+      })));
+    }
+    return speakJapanese(sentence);
   }
 
   function renderQuizQuestion() {
@@ -694,7 +715,7 @@
       // Audio playback
       const speakBtn = e.target.closest("[data-speak-jp]");
       if (speakBtn) {
-        tts.speak(speakBtn.dataset.speakJp);
+        speakJapanese(speakBtn.dataset.speakJp, speakBtn.dataset.speakReading);
         return;
       }
 
@@ -883,9 +904,7 @@
       fcRevealed = true;
       renderCurrentFlashcard();
     });
-    $("#fc-speak-btn").addEventListener("click", () => {
-      if (fcQueue[0]) tts.speak(fcQueue[0].speakText);
-    });
+    $("#fc-speak-btn").addEventListener("click", speakFlashcard);
     $("#fc-star-btn").addEventListener("click", () => {
       if (!fcQueue[0]) return;
       toggleInArray(state.starred, fcQueue[0].id);
@@ -914,7 +933,7 @@
     });
     $("#qz-speak-btn").addEventListener("click", () => {
       const q = qzList[qzIndex];
-      if (q) tts.speak(getCompletedSentenceForTts(q));
+      if (q) speakQuiz(q);
     });
 
     // Keyboard shortcuts for Flashcard & Quiz
@@ -925,7 +944,7 @@
         else if (e.key === "1") rateFlashcard("again");
         else if (e.key === "2") rateFlashcard("good");
         else if (e.key === "3") rateFlashcard("master");
-        else if (e.key.toLowerCase() === "s") tts.speak(fcQueue[0].speakText);
+        else if (e.key.toLowerCase() === "s") speakFlashcard();
         else if (e.key.toLowerCase() === "f") { toggleInArray(state.starred, fcQueue[0].id); persist(); renderCurrentFlashcard(); }
       } else if (currentView === "quiz" && qzIndex < qzList.length && !$("#qz-stage").classList.contains("hidden")) {
         if (!qzAnsweredCurrent && ["1", "2", "3", "4"].includes(e.key)) {

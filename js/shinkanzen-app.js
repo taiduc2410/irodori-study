@@ -263,6 +263,15 @@
     return items.filter(it => it.type === activeMondaiType);
   }
 
+  // Read in context without altering the printed transcript or quiz answers.
+  function listeningText(text) {
+    return text.replace("2,800円", "にせんはっぴゃくえん")
+      .replace("3時半", "さんじはん").replace("4日間", "よっかかん")
+      .replace("何時", "なんじ").replace("何と言いますか", "なんと言いますか")
+      .replace(/空いて(?!きました)/g, "あいて").replace("空いてきました", "すいてきました")
+      .replace("開いてない", "あいてない");
+  }
+
   function buildMondaiSegments(item) {
     const segs = [];
     if (item.type === "kadai" || item.type === "point") {
@@ -319,7 +328,7 @@
         });
       });
     }
-    return segs;
+    return segs.map(seg => ({ ...seg, text: listeningText(seg.text) }));
   }
 
   function renderMondai() {
@@ -457,7 +466,7 @@
               <p class="eyebrow" style="margin-bottom:6px">TỪ KHÓA &amp; CÁCH DIỄN ĐẠT QUAN TRỌNG (NHẤN ĐỂ NGHE)</p>
               <div class="sk-keyphrase-list">
                 ${item.keyPhrases.map(kp => {
-                  const jpPart = kp.split("：")[0].replace(/〜/g, "");
+                  const jpPart = kp.split("：")[0].replace(/[〜（）]/g, "");
                   return `<button type="button" class="sk-keyphrase-chip" data-speak-raw="${esc(jpPart)}">🔊 ${esc(kp)}</button>`;
                 }).join("")}
               </div>
@@ -508,14 +517,14 @@
     const segs = buildMondaiSegments(item);
     tts.speakScript(segs, {
       rate: getSpeed(),
-      onLine(segIdx, seg) {
+      onLine(segIdx, seg, finished) {
         activeSegmentIdx = segIdx;
         activeLineIdx = seg && typeof seg.lineIdx === "number" ? seg.lineIdx : -1;
         const badge = $("#mondai-live-badge");
         const txt = $("#mondai-live-text");
         if (badge && txt) {
           badge.classList.toggle("is-playing", segIdx >= 0);
-          txt.textContent = seg ? seg.label : `${MONDAI_META[item.type].code} · Đã phát xong bài nghe`;
+          txt.textContent = seg ? seg.label : `${MONDAI_META[item.type].code} · ${finished ? "Đã phát xong bài nghe" : "Đã dừng"}`;
         }
         $$("#mondai-seg-track .sk-seg-dot").forEach((dot, i) => {
           dot.classList.toggle("done", segIdx >= 0 && i < segIdx);
@@ -675,12 +684,12 @@
       }
       if (e.target.closest("#btn-play-drill")) {
         const d = drills.find(x => x.id === activeDrillId);
-        if (d) tts.speak(d.audio, { role: "F", rate: getSpeed(), forceTts: true });
+        if (d) tts.speak(listeningText(d.audio), { role: "F", rate: getSpeed(), forceTts: true });
         return;
       }
       if (e.target.closest("#btn-play-drill-slow")) {
         const d = drills.find(x => x.id === activeDrillId);
-        if (d) tts.speak(d.audio, { role: "F", rate: 0.75, forceTts: true });
+        if (d) tts.speak(listeningText(d.audio), { role: "F", rate: 0.75, forceTts: true });
         return;
       }
       const pd = e.target.closest("[data-pick-drill]");
@@ -741,7 +750,7 @@
         const item = items.find(x => x.id === activeItemId);
         const idx = Number(so.dataset.speakOpt);
         if (item?.options?.[idx]) {
-          tts.speak(`${idx + 1}番。${item.options[idx]}`, { role: so.dataset.speakRole || "N", rate: getSpeed(), forceTts: true });
+          tts.speak(`${idx + 1}番。${listeningText(item.options[idx])}`, { role: so.dataset.speakRole || "N", rate: getSpeed(), forceTts: true });
         }
         return;
       }
@@ -770,7 +779,10 @@
       const raw = e.target.closest("[data-speak-raw]");
       if (raw) {
         const role = raw.dataset.speakLineRole || "F";
-        tts.speak(raw.dataset.speakRaw, { role, rate: getSpeed(), forceTts: true });
+        const keyPhrase = raw.classList.contains("sk-keyphrase-chip");
+        const text = raw.dataset.speakRaw;
+        const reading = keyPhrase && text === "空く" ? "あく" : undefined;
+        tts.speak(listeningText(text), { role, reading, rate: getSpeed(), forceTts: !keyPhrase });
         return;
       }
 

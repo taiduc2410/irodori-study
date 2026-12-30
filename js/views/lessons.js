@@ -69,10 +69,10 @@
                       </div>
                       <ul>${section.words
                         .map(
-                          word => `
+                          (word, index) => `
                         <li>
                           <span><b>${esc(word[0])}</b><small>${esc(word[1])} · ${esc(word[2])}</small></span>
-                          <button type="button" class="vocab-group-sound" data-speak="${esc(word[0])}" aria-label="Nghe ${esc(word[0])}">♫</button>
+                          <button type="button" class="vocab-group-sound" data-speak="${esc(word[0])}" data-word-id="l${lesson.n}-section-${sectionIndex}-${index}" aria-label="Nghe ${esc(word[0])}">♫</button>
                         </li>`
                         )
                         .join("")}</ul>
@@ -93,11 +93,11 @@
               <div class="lesson-grammar-list">
                 ${grammarList
                   .map(
-                    item => `
+                    (item, index) => `
                   <div class="grammar-item">
                     <div class="grammar-head">
                       <code class="grammar-pattern">${esc(item.pattern)}</code>
-                      <button type="button" class="vocab-group-sound" data-speak="${esc(item.example)}" aria-label="Nghe ví dụ">♫</button>
+                      <button type="button" class="vocab-group-sound" data-speak="${esc(item.example)}" data-word-id="l${lesson.n}-grammar-${index}" data-reading="${esc(item.reading)}" aria-label="Nghe ví dụ">♫</button>
                     </div>
                     <p class="grammar-meaning">${esc(item.meaning)}</p>
                     <div class="grammar-example">
