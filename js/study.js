@@ -118,7 +118,6 @@
     else {
       const level = ok ? Math.min(5,(reviews[w.id]?.level||0)+1) : 0;
       reviews[w.id] = {level,due:Date.now()+[0,1,3,7,14,30][level]*86400000};
-      common?.touchStreak?.();
     }
     mistake(w.id,!ok);
   }

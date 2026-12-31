@@ -63,27 +63,6 @@
     return new Date(date.getTime() - offset).toISOString().slice(0, 10);
   }
 
-  // Share one daily study streak across Irodori, Soumatome and Shinkanzen.
-  function touchStreak(now = new Date()) {
-    try {
-      const raw = JSON.parse(localStorage.getItem("irodori-note-v1") || "{}");
-      const data = raw && typeof raw === "object" ? raw : {};
-      if (!data.history || typeof data.history !== "object") data.history = {};
-      const today = localDate(now);
-      data.history[today] = (Number(data.history[today]) || 0) + 1;
-      if (data.lastStudy !== today) {
-        const y = new Date(now);
-        y.setDate(y.getDate() - 1);
-        const yesterday = localDate(y);
-        data.streak = data.lastStudy === yesterday ? (Number(data.streak) || 0) + 1 : 1;
-        data.lastStudy = today;
-      }
-      if (!Array.isArray(data.customWords)) data.customWords = [];
-      if (!Array.isArray(data.learnedLessons)) data.learnedLessons = [];
-      localStorage.setItem("irodori-note-v1", JSON.stringify(data));
-    } catch {}
-  }
-
   function exportAllProgress() {
     const bundle = {};
     for (const key of BACKUP_KEYS) {
@@ -271,7 +250,7 @@
 
   window.BookCommon = {
     $, $$, esc, shuffle, toast, load, save,
-    touchStreak, exportAllProgress, importAllProgress, localDate,
+    exportAllProgress, importAllProgress, localDate,
     initTheme, initDialogs, initRouter,
     tts: {
       supported: audio.supported,

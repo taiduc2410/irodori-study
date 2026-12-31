@@ -192,7 +192,7 @@ test("all books, A2 additions and Kanji Days have valid 48kbps CBR AI slices wit
   }
 });
 
-test("lock-screen playlist stitches CBR slices and 3-book backup preserves streak and stores",async()=>{
+test("lock-screen playlist stitches CBR slices and 3-book backup preserves all study stores",async()=>{
   const mem = new Map();
   const c = app();
   c.localStorage = {
@@ -233,13 +233,14 @@ test("lock-screen playlist stitches CBR slices and 3-book backup preserves strea
   assert.deepEqual(seenIdx, [0]);
   c.StudyAudio.stop();
 
-  // Unified streak & 3-book backup roundtrip
-  c.BookCommon.touchStreak(new Date("2026-12-30T10:00:00"));
-  c.BookCommon.touchStreak(new Date("2026-12-31T10:00:00"));
+  // 3-book progress backup roundtrip
+  mem.set("irodori-note-v1", JSON.stringify({ learnedLessons: [1, 2], customWords: [] }));
   mem.set("soumatome-n3-v1", JSON.stringify({ learnedKanji: ["sk-1", "sk-2"] }));
+  mem.set("shinkanzen-n3-v1", JSON.stringify({ results: { d1: { correct: true, picked: 0 } } }));
   const dump = c.BookCommon.exportAllProgress();
   mem.clear();
   c.BookCommon.importAllProgress(dump);
-  assert.equal(JSON.parse(mem.get("irodori-note-v1")).streak, 2);
+  assert.deepEqual(JSON.parse(mem.get("irodori-note-v1")).learnedLessons, [1, 2]);
   assert.deepEqual(JSON.parse(mem.get("soumatome-n3-v1")).learnedKanji, ["sk-1", "sk-2"]);
+  assert.equal(JSON.parse(mem.get("shinkanzen-n3-v1")).results.d1.correct, true);
 });

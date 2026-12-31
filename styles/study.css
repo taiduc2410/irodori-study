@@ -148,7 +148,6 @@ button:focus-visible,a:focus-visible,summary:focus-visible,select:focus-visible{
   .resume-link b{font-size:20px;width:38px;line-height:38px}
   .studio-header-inner{height:60px;padding:0 13px}
   .studio-header .top-actions{gap:5px}
-  .studio-header .top-actions .streak-chip{display:none}
   .studio-header .settings-chip,.studio-header .theme-toggle{min-height:44px;min-width:44px;justify-content:center;padding:7px 9px}
   .brand{gap:7px}.brand-text strong{font-size:17px}
   .main{padding:13px 14px calc(90px + env(safe-area-inset-bottom))}

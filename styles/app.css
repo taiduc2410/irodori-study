@@ -100,19 +100,6 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .nav-item.active .nav-count { background: rgba(255, 255, 255, 0.18); color: inherit; }
 
 .top-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
-.streak-chip {
-  height: 36px;
-  padding: 0 12px;
-  border-radius: 99px;
-  background: var(--vermilion-pale);
-  color: var(--vermilion-ink);
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  font-size: 12px;
-  font-weight: 700;
-}
-.streak-chip span { color: var(--vermilion); }
 .settings-chip, .theme-toggle {
   height: 36px;
   padding: 0 11px;
@@ -769,7 +756,7 @@ dialog[open]::backdrop { background-color: rgba(9, 20, 38, 0.58); backdrop-filte
   .studio-nav { display: none; }
   .main { padding: 18px 16px calc(92px + env(safe-area-inset-bottom)); }
   .studio-header-inner { padding: 0 16px; }
-  .brand small, .streak-chip small, .theme-toggle-label { display: none; }
+  .brand small, .theme-toggle-label { display: none; }
   .review-layout, .listening-layout { grid-template-columns: 1fr; }
   .mobile-nav {
     position: fixed;

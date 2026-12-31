@@ -789,7 +789,6 @@
       fcQueue.splice(pos, 0, card);
     } else {
       fcDone++;
-      window.BookCommon.touchStreak?.();
       if (rating === "master") {
         if (card.kind === "kanji-word" || card.kind === "kanji-char") {
           const targetId = card.kanjiId || card.id;
@@ -818,7 +817,6 @@
       window.DailyStudy?.mistake(q.wordId, !isCorrect);
     }
     state.quizAnswered = (Number(state.quizAnswered) || 0) + 1;
-    window.BookCommon.touchStreak?.();
     if (isCorrect) {
       state.quizCorrect = (Number(state.quizCorrect) || 0) + 1;
       const wIdx = state.wrongQuizIds.indexOf(uid);
@@ -1089,7 +1087,6 @@
       const td = e.target.closest("[data-toggle-day]");
       if (td) {
         const added = toggleInArray(state.completedDays, td.dataset.toggleDay);
-        if (added) window.BookCommon.touchStreak?.();
         persist();
         if (currentView === "kanji") renderKanji();
         if (currentView === "grammar") renderGrammar();
@@ -1102,7 +1099,6 @@
       const lk = e.target.closest("[data-learn-kanji]");
       if (lk) {
         const added = toggleInArray(state.learnedKanji, lk.dataset.learnKanji);
-        if (added) window.BookCommon.touchStreak?.();
         persist();
         renderKanji();
         if (added) toast("Đã đánh dấu thuộc chữ Kanji ✓");
@@ -1111,7 +1107,6 @@
       const lg = e.target.closest("[data-learn-grammar]");
       if (lg) {
         const added = toggleInArray(state.learnedGrammar, lg.dataset.learnGrammar);
-        if (added) window.BookCommon.touchStreak?.();
         persist();
         renderGrammar();
         if (added) toast("Đã đánh dấu thuộc mẫu ngữ pháp ✓");
@@ -1119,8 +1114,7 @@
       }
       const lv = e.target.closest("[data-learn-vocab]");
       if (lv) {
-        const added = toggleInArray(state.learnedVocab, lv.dataset.learnVocab);
-        if (added) window.BookCommon.touchStreak?.();
+        toggleInArray(state.learnedVocab, lv.dataset.learnVocab);
         persist();
         renderVocab();
         return;

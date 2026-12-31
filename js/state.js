@@ -51,8 +51,6 @@
     favorites: [],
     dailyGoal: 15,
     history: {},
-    streak: 0,
-    lastStudy: "",
     speechRate: 0.9,
     jaVoiceURI: "",
     viVoiceURI: ""
@@ -176,11 +174,6 @@
   function touchStudyActivity(now = new Date()) {
     const today = localDate(now);
     state.history[today] = (state.history[today] || 0) + 1;
-    if (state.lastStudy !== today) {
-      const yesterday = localDate(addDays(now, -1));
-      state.streak = state.lastStudy === yesterday ? state.streak + 1 : 1;
-      state.lastStudy = today;
-    }
   }
 
   function recordReview(word, quality, onError) {

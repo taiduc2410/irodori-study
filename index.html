@@ -14,12 +14,12 @@
   <title>Học Tiếng Nhật — Chọn giáo trình: Irodori · Soumatome · Shinkanzen</title>
   <link rel="stylesheet" href="styles/tokens.css">
   <link rel="stylesheet" href="styles/app.css">
-  <link rel="stylesheet" href="styles/books.css?v=7">
+  <link rel="stylesheet" href="styles/books.css?v=8">
   <script>try{var t=localStorage.getItem("irodori-theme-v1");if(t==="dark"||t==="light")document.documentElement.dataset.theme=t}catch(e){}</script>
-  <script src="js/audio.js?v=7" defer></script>
-  <script src="js/book-common.js?v=7" defer></script>
-  <link rel="stylesheet" href="styles/study.css?v=7">
-  <script src="js/study.js?v=7" defer></script>
+  <script src="js/audio.js?v=8" defer></script>
+  <script src="js/book-common.js?v=8" defer></script>
+  <link rel="stylesheet" href="styles/study.css?v=8">
+  <script src="js/study.js?v=8" defer></script>
 </head>
 <body data-book="index">
   <div class="hub-shell">
@@ -31,9 +31,6 @@
         </a>
 
         <div class="top-actions">
-          <div class="streak-chip" title="Chuỗi ngày duy trì học tiếng Nhật">
-            <span>✦</span><b id="hub-streak">0</b><small>ngày liên tục</small>
-          </div>
           <button class="settings-chip" id="hub-export-btn" type="button" title="Tải tệp sao lưu toàn bộ 3 sách">
             <span aria-hidden="true">⬇</span><span class="settings-chip-label">Sao lưu</span>
           </button>
@@ -123,10 +120,9 @@
       $("#hub-today").textContent = dateStr;
 
       // 1. Irodori live stats from localStorage ("irodori-note-v1")
-      const iro = load("irodori-note-v1", { words: {}, learnedLessons: [], streak: 0 });
+      const iro = load("irodori-note-v1", { words: {}, learnedLessons: [] });
       const iroLessons = Array.isArray(iro.learnedLessons) ? iro.learnedLessons.length : 0;
       const iroKnown = Object.values(iro.words || {}).filter(w => w && Number(w.repetitions ?? w.reps) > 0).length;
-      $("#hub-streak").textContent = Number(iro.streak) || 0;
       $("#irodori-progress-text").textContent = `${iroLessons} / 18 bài`;
       $("#irodori-progress-bar").style.width = `${Math.min(100, Math.round((iroLessons / 18) * 100))}%`;
       $("#irodori-sub-stat").textContent = iroKnown > 0 ? `${iroKnown} từ đã ôn` : "Sơ cấp 2";

@@ -17,7 +17,6 @@
     $("#stat-due").textContent = due;
     $("#stat-mastered").textContent = mastered;
     $("#due-count").textContent = due;
-    $("#streak-count").textContent = S.state.streak;
     $("#lesson-progress-label").textContent = `${learned} / 18 bài đã học`;
     $("#lesson-progress-bar").style.width = `${Math.round((learned / 18) * 100)}%`;
 
