@@ -45,6 +45,84 @@
     }
   }
 
+  const BACKUP_KEYS = [
+    "irodori-note-v1",
+    "soumatome-n3-v1",
+    "shinkanzen-n3-v1",
+    "daily-v2-irodori",
+    "daily-v2-soumatome",
+    "daily-v2-shinkanzen",
+    "daily-last-v2",
+    "daily-player-v2",
+    "book-voice-v1",
+    "irodori-theme-v1"
+  ];
+
+  function localDate(date = new Date()) {
+    const offset = date.getTimezoneOffset() * 60000;
+    return new Date(date.getTime() - offset).toISOString().slice(0, 10);
+  }
+
+  // Share one daily study streak across Irodori, Soumatome and Shinkanzen.
+  function touchStreak(now = new Date()) {
+    try {
+      const raw = JSON.parse(localStorage.getItem("irodori-note-v1") || "{}");
+      const data = raw && typeof raw === "object" ? raw : {};
+      if (!data.history || typeof data.history !== "object") data.history = {};
+      const today = localDate(now);
+      data.history[today] = (Number(data.history[today]) || 0) + 1;
+      if (data.lastStudy !== today) {
+        const y = new Date(now);
+        y.setDate(y.getDate() - 1);
+        const yesterday = localDate(y);
+        data.streak = data.lastStudy === yesterday ? (Number(data.streak) || 0) + 1 : 1;
+        data.lastStudy = today;
+      }
+      if (!Array.isArray(data.customWords)) data.customWords = [];
+      if (!Array.isArray(data.learnedLessons)) data.learnedLessons = [];
+      localStorage.setItem("irodori-note-v1", JSON.stringify(data));
+    } catch {}
+  }
+
+  function exportAllProgress() {
+    const bundle = {};
+    for (const key of BACKUP_KEYS) {
+      try {
+        const val = localStorage.getItem(key);
+        if (val !== null) bundle[key] = key === "irodori-theme-v1" ? val : JSON.parse(val);
+      } catch {}
+    }
+    return JSON.stringify({
+      app: "Nihongo Study Studio",
+      version: 3,
+      exportedAt: new Date().toISOString(),
+      stores: bundle,
+      data: bundle["irodori-note-v1"] || { customWords: [], learnedLessons: [] }
+    }, null, 2);
+  }
+
+  function importAllProgress(jsonText) {
+    const parsed = JSON.parse(jsonText);
+    if (parsed?.stores && typeof parsed.stores === "object") {
+      for (const key of BACKUP_KEYS) {
+        if (Object.hasOwn(parsed.stores, key)) {
+          const v = parsed.stores[key];
+          localStorage.setItem(key, typeof v === "string" ? v : JSON.stringify(v));
+        }
+      }
+      return;
+    }
+    const incoming = parsed?.data && typeof parsed.data === "object" ? parsed.data : parsed;
+    if (!incoming || typeof incoming !== "object") {
+      throw new Error("Tệp sao lưu không đúng định dạng.");
+    }
+    if (Array.isArray(incoming.customWords) || Array.isArray(incoming.learnedLessons)) {
+      localStorage.setItem("irodori-note-v1", JSON.stringify(incoming));
+      return;
+    }
+    throw new Error("Tệp sao lưu không đúng định dạng.");
+  }
+
   /* ---------- Theme (shared across all 3 books) ---------- */
   function getTheme() {
     try {
@@ -193,6 +271,7 @@
 
   window.BookCommon = {
     $, $$, esc, shuffle, toast, load, save,
+    touchStreak, exportAllProgress, importAllProgress, localDate,
     initTheme, initDialogs, initRouter,
     tts: {
       supported: audio.supported,

@@ -14,19 +14,19 @@
   <title>Shinkanzen Master N3 — Luyện Nghe (聴解) &amp; Phân Tích Bẫy JLPT</title>
   <link rel="stylesheet" href="styles/tokens.css">
   <link rel="stylesheet" href="styles/app.css">
-  <link rel="stylesheet" href="styles/books.css">
+  <link rel="stylesheet" href="styles/books.css?v=7">
   <script>try{var t=localStorage.getItem("irodori-theme-v1");if(t==="dark"||t==="light")document.documentElement.dataset.theme=t}catch(e){}</script>
   <script src="data/lessons.js" defer></script>
   <script src="data/media.js" defer></script>
   <script src="data/shinkanzen-n3-listening.js" defer></script>
   <script src="data/vocab-audio.js?v=2" defer></script>
-  <script src="data/books-audio.js?v=5" defer></script>
-  <script src="js/audio.js?v=5" defer></script>
-  <script src="js/book-common.js?v=5" defer></script>
-  <script src="data/listening-feedback.js?v=5" defer></script>
-  <script src="js/shinkanzen-app.js?v=5" defer></script>
-  <link rel="stylesheet" href="styles/study.css?v=5">
-  <script src="js/study.js?v=5" defer></script>
+  <script src="data/books-audio.js?v=7" defer></script>
+  <script src="js/audio.js?v=7" defer></script>
+  <script src="js/book-common.js?v=7" defer></script>
+  <script src="data/listening-feedback.js?v=7" defer></script>
+  <script src="js/shinkanzen-app.js?v=7" defer></script>
+  <link rel="stylesheet" href="styles/study.css?v=7">
+  <script src="js/study.js?v=7" defer></script>
 </head>
 <body data-book="shinkanzen">
   <div class="app-shell">
@@ -79,9 +79,9 @@
           <article class="hero-card hero-shinkanzen">
             <div class="hero-top">
               <div class="hero-copy">
-                <div class="hero-kicker"><span class="live-dot" style="background:#38bdf8"></span> PHÒNG LUYỆN NGHE ĐA GIỌNG · 0Đ CHI PHÍ API</div>
+                <div class="hero-kicker"><span class="live-dot" style="background:#38bdf8"></span> PHÒNG LUYỆN NGHE 3 GIỌNG AI NEURAL CHUẨN NHẬT · 100% OFFLINE</div>
                 <h2>Luyện tai chuẩn thi,<br>bắt đúng từ khóa chuyển ý.</h2>
-                <p>Hệ thống tự động phối giọng Nam – Nữ – Dẫn truyện bằng Web Speech API trên trình duyệt (kèm điều chỉnh tốc độ &amp; nghe nhại từng câu) và tích hợp sẵn 18 bộ MP3 hội thoại thực tế offline.</p>
+                <p>Tích hợp sẵn bộ 3 giọng AI Neural tiếng Nhật phân vai Nam (Keita) – Nữ (Nanami) – Dẫn đề JLPT phát offline tức thì (kèm điều chỉnh tốc độ &amp; shadowing từng câu) cùng 18 bộ MP3 hội thoại thực tế.</p>
               </div>
               <div class="studio-mark" aria-hidden="true">聴</div>
             </div>
@@ -222,9 +222,9 @@
   <dialog class="word-dialog" id="voice-dialog" closedby="any" aria-label="Cài đặt giọng đọc tiếng Nhật">
     <form id="voice-form" method="dialog">
       <button class="dialog-close" type="button" id="close-voice-dialog" aria-label="Đóng">×</button>
-      <p class="eyebrow">WEB SPEECH API · MIỄN PHÍ</p>
+      <p class="eyebrow">GIỌNG AI NEURAL CHUẨN NHẬT · OFFLINE</p>
       <h2>Cấu hình <em>giọng đọc.</em></h2>
-      <p class="dialog-sub">Chọn giọng Nhật cho từng vai. Nếu máy chỉ có một giọng, các vai dùng chung giọng đó.</p>
+      <p class="dialog-sub">Mặc định dùng sẵn 3 giọng AI Neural chuẩn Nhật (Nam: Keita · Nữ: Nanami · Dẫn đề JLPT). Bạn cũng có thể đổi tốc độ hoặc chọn giọng hệ thống trên thiết bị nếu muốn.</p>
       <label>Giọng Nam (男の人)
         <select id="voice-select-M"></select>
       </label>

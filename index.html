@@ -14,12 +14,12 @@
   <title>Học Tiếng Nhật — Chọn giáo trình: Irodori · Soumatome · Shinkanzen</title>
   <link rel="stylesheet" href="styles/tokens.css">
   <link rel="stylesheet" href="styles/app.css">
-  <link rel="stylesheet" href="styles/books.css">
+  <link rel="stylesheet" href="styles/books.css?v=7">
   <script>try{var t=localStorage.getItem("irodori-theme-v1");if(t==="dark"||t==="light")document.documentElement.dataset.theme=t}catch(e){}</script>
-  <script src="js/audio.js?v=4" defer></script>
-  <script src="js/book-common.js?v=4" defer></script>
-  <link rel="stylesheet" href="styles/study.css?v=4">
-  <script src="js/study.js?v=4" defer></script>
+  <script src="js/audio.js?v=7" defer></script>
+  <script src="js/book-common.js?v=7" defer></script>
+  <link rel="stylesheet" href="styles/study.css?v=7">
+  <script src="js/study.js?v=7" defer></script>
 </head>
 <body data-book="index">
   <div class="hub-shell">
@@ -34,6 +34,13 @@
           <div class="streak-chip" title="Chuỗi ngày duy trì học tiếng Nhật">
             <span>✦</span><b id="hub-streak">0</b><small>ngày liên tục</small>
           </div>
+          <button class="settings-chip" id="hub-export-btn" type="button" title="Tải tệp sao lưu toàn bộ 3 sách">
+            <span aria-hidden="true">⬇</span><span class="settings-chip-label">Sao lưu</span>
+          </button>
+          <button class="settings-chip" id="hub-import-btn" type="button" title="Khôi phục tiến độ 3 sách từ tệp JSON">
+            <span aria-hidden="true">⬆</span><span class="settings-chip-label">Khôi phục</span>
+          </button>
+          <input type="file" id="hub-import-file" accept=".json,application/json" hidden>
           <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Bật giao diện tối" aria-pressed="false">
             <span class="theme-toggle-icon" aria-hidden="true">☾</span>
             <span class="theme-toggle-label">Tối</span>
@@ -75,13 +82,38 @@
           </div>
         </a>
       </div>
-      <footer>Tiến độ lưu trên trình duyệt này. Cài giọng Nhật trên máy để nghe các mục chưa có MP3.</footer>
+      <footer>Đã tích hợp sẵn 100% giọng đọc AI Neural chuẩn Nhật cho cả 3 bộ sách (hỗ trợ nghe nền &amp; lặp bài khi tắt màn hình). Dùng nút <strong>Sao lưu / Khôi phục</strong> để đồng bộ tiến độ giữa máy tính và điện thoại.</footer>
     </main>
   </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <script>
     window.addEventListener("DOMContentLoaded", () => {
-      const { $, load, initTheme } = window.BookCommon;
+      const { $, load, toast, initTheme, exportAllProgress, importAllProgress, localDate } = window.BookCommon;
       initTheme();
+
+      $("#hub-export-btn")?.addEventListener("click", () => {
+        const blob = new Blob([exportAllProgress()], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `nihongo-studio-backup-${localDate()}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+        toast("Đã tải xuống tệp sao lưu toàn bộ 3 sách.");
+      });
+      $("#hub-import-btn")?.addEventListener("click", () => $("#hub-import-file")?.click());
+      $("#hub-import-file")?.addEventListener("change", async e => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        try {
+          importAllProgress(await file.text());
+          toast("Đã khôi phục tiến độ 3 sách! Đang tải lại...");
+          setTimeout(() => location.reload(), 700);
+        } catch (err) {
+          toast(err.message || "Không thể đọc tệp sao lưu.");
+        }
+        e.target.value = "";
+      });
 
       const dateStr = new Intl.DateTimeFormat("vi-VN", {
         weekday: "long",

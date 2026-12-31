@@ -65,9 +65,9 @@
       if (legacy.wrongQuizIds?.includes(q.id) && q.wordId) wrong.add(q.wordId);
     }
   }
-  const settings = {...{rate:1,repeat:1,vi:false},...load("daily-player-v2")};
+  const settings = {...{rate:1,repeat:1,vi:false,loop:false},...load("daily-player-v2")};
   let filter="all", index=0, queue=[], generation=0, playing=false, status="", limit=15;
-  let pendingPlayback=false;
+  let pendingPlayback=false, bgTrack=null;
   let mode="list", reveal=false, answers=[], picked=null, score=0;
   const current = () => activeUnits()[getUnitIdx()];
   function save() {
@@ -118,12 +118,14 @@
     else {
       const level = ok ? Math.min(5,(reviews[w.id]?.level||0)+1) : 0;
       reviews[w.id] = {level,due:Date.now()+[0,1,3,7,14,30][level]*86400000};
+      common?.touchStreak?.();
     }
     mistake(w.id,!ok);
   }
   function stop() {
     generation++;
     playing=false;
+    bgTrack=null;
     if (io) { window.IrodoriSpeech.stopPaced(false); A.stop(); }
     else common.tts.stop();
   }
@@ -178,26 +180,72 @@
     const token=generation;
     playing=true;
     if (status==="Đã nghe hết bài" && !single) index=0;
-    let viMissing=false;
-    while (token===generation && index<queue.length) {
-      const w=queue[index];
-      if (index>=limit) {limit+=15;render();}
-      status="Đang nghe tiếng Nhật";sync(true);save();
-      for(let rep=0;rep<(single?1:settings.repeat);rep++) {
-        const ok=await speak(w);
-        if(token!==generation) return;
-        if(!ok) {playing=false;status="Chưa phát được tiếng Nhật";sync();return;}
-        if(!single) await new Promise(r=>setTimeout(r,420));
-        if(token!==generation)return;
-      }
-      if(!single && settings.vi && w.meaning && (!viMissing || A.findAiClip(w.meaning,w.id,"vi-VN"))) {
-        status="Nghĩa tiếng Việt";sync();
-        if(!await speak(w,true)) viMissing=true;
-        if(token!==generation)return;
-      }
-      if(single || index===queue.length-1) break;
-      index++;
+
+    // Seamless background lock-screen MP3 track when playing full queue
+    if (!single && A.startPlaylist) {
+      status="Đang ghép âm thanh phát nền...";sync();
+      const ctrl = await A.startPlaylist(queue, {
+        startIndex: index,
+        repeat: settings.repeat,
+        vi: settings.vi,
+        loop: settings.loop,
+        rate: settings.rate,
+        strictRole: sk,
+        title: `${current().label} · ${current().title}`,
+        getJaText: w => sk ? window.listeningText(w.word) : w.word,
+        onIndex(i) {
+          if (token !== generation) return;
+          index = i;
+          if (index >= limit) { limit = Math.max(limit + 15, index + 5); render(); }
+          sync(true); save();
+        },
+        onPhase(phase, turn) {
+          if (token !== generation) return;
+          const loopNote = settings.loop ? ` · Lặp #${turn}` : "";
+          const nextStatus = (phase === "vi" ? "Nghĩa tiếng Việt" : "Đang nghe nền (tắt màn hình vẫn phát)") + loopNote;
+          if (status !== nextStatus) { status = nextStatus; sync(); }
+        },
+        onPauseState(paused) {
+          if (token !== generation) return;
+          playing = !paused;
+          status = paused ? "Đã tạm dừng" : "Đang nghe nền (tắt màn hình vẫn phát)";
+          sync();
+        },
+        onEnd(err) {
+          if (token !== generation) return;
+          bgTrack = null;
+          playing = false;
+          status = err ? "Chưa phát được âm thanh" : "Đã nghe hết bài";
+          sync();
+        }
+      });
+      if (token !== generation) return;
+      if (ctrl) { bgTrack = ctrl; sync(true); return; }
     }
+
+    let viMissing=false;
+    do {
+      while (token===generation && index<queue.length) {
+        const w=queue[index];
+        if (index>=limit) {limit+=15;render();}
+        status="Đang nghe tiếng Nhật";sync(true);save();
+        for(let rep=0;rep<(single?1:settings.repeat);rep++) {
+          const ok=await speak(w);
+          if(token!==generation) return;
+          if(!ok) {playing=false;status="Chưa phát được tiếng Nhật";sync();return;}
+          if(!single) await new Promise(r=>setTimeout(r,420));
+          if(token!==generation)return;
+        }
+        if(!single && settings.vi && w.meaning && (!viMissing || A.findAiClip(w.meaning,w.id,"vi-VN"))) {
+          status="Nghĩa tiếng Việt";sync();
+          if(!await speak(w,true)) viMissing=true;
+          if(token!==generation)return;
+        }
+        if(single || index===queue.length-1) break;
+        index++;
+      }
+      if (!single && settings.loop && token===generation) index=0;
+    } while (!single && settings.loop && token===generation);
     if (token!==generation)return;
     playing=false;status=single?"Đã nghe mục này":"Đã nghe hết bài";sync();
   }
@@ -260,6 +308,7 @@
       <div class="transport aux">
         <small id="seq-status" role="status"></small>
         <button data-do="repeat" aria-label="Số lần đọc tiếng Nhật">↻ ${settings.repeat} lần</button>
+        <button data-do="loop" aria-pressed="${Boolean(settings.loop)}" aria-label="Lặp lại bài nghe khi tắt màn hình">🔁 ${settings.loop?"Đang lặp":"Lặp bài"}</button>
         <label><input id="seq-vi" type="checkbox" ${settings.vi?"checked":""}> Nghĩa Việt</label>
       </div>
       <div class="meter"><i id="seq-progress"></i></div></div>
@@ -283,8 +332,12 @@
         <button data-mark="${i}" aria-pressed="${wrong.has(w.id)}" aria-label="Đánh dấu chưa nhớ ${esc(w.word)}">${wrong.has(w.id)?"★":"☆"}</button>
       </div></article>`;
   }
+  function quizType(w, idx) {
+    const t = idx % 3;
+    return (t === 2 && w.word === w.glyph) ? 1 : t;
+  }
   function choices() {
-    const w=queue[index],type=index%3;
+    const w=queue[index],type=quizType(w,index);
     const field=["gloss","reading","word"][type];
     const correct=w[field];
     const kanjiPool = smKanjiUnits.length ? smKanjiUnits.flatMap(u => u.kanji) : KANJI_DAYS.flat();
@@ -299,18 +352,19 @@
   function practice() {
     if(index>=queue.length) return `<div class="practice-v2"><h2>Đã ôn ${queue.length} thẻ</h2><p>Nhớ đúng ${score} · Cần ôn ${queue.length-score}</p>
       <button class="main-act" data-do="finish">Xem tiến độ</button></div>`;
-    const w=queue[index],type=index%3;
+    const w=queue[index],type=quizType(w,index);
     const quiz=mode==="quiz";
-    const prompt=quiz?["Chữ này có nghĩa gì?","Từ này đọc thế nào?","Chọn từ chứa chữ này."][type]:sk?"Nghe và nhắc lại":"Tự nhớ trước khi lật thẻ";
+    const prompt=quiz?["Chữ Hán này mang âm Hán Việt & nghĩa gì?","Từ này đọc thế nào?","Chọn từ ghép chứa chữ Hán này."][type]:sk?"Nghe và nhắc lại":w.glyph?`Chữ ${w.glyph} · Nhớ cách đọc & nghĩa của từ`:"Tự nhớ trước khi lật thẻ";
+    const mainText = sk&&!reveal ? "♪" : quiz ? (type===1 ? w.word : w.glyph||w.word) : w.word;
     return `<div class="practice-v2">
-      <p>${prompt} · ${index+1}/${queue.length}</p>
-      <strong lang="ja">${esc(sk&&!reveal?"♪":quiz&&type===1?w.word:w.glyph||w.word)}</strong>
+      <p>${esc(prompt)} · ${index+1}/${queue.length}</p>
+      <strong lang="ja">${esc(mainText)}</strong>
       <button data-hear="${index}" aria-label="Nghe ví dụ">▶ Nghe</button>
       ${quiz?`<div class="choice-grid">${answers.map((opt,i)=>`<button data-answer="${i}" class="${picked===null?"":w===opt?"yes":picked===i?"no":""}" ${picked===null?"":"disabled"}>
       ${esc([opt.gloss,opt.reading,opt.word][type])}
       ${picked===null?"":`<small>${opt.glyph} · ${opt.gloss} — ${opt.word} (${opt.reading}) · ${opt.meaning}</small>`}</button>`).join("")}</div>
       ${picked===null?"":`<p>${answers[picked]===w?"Chính xác":"Cần ôn lại"} · ${w.glyph} · ${w.word} (${w.reading}) — ${w.meaning}.</p><button class="main-act" data-do="advance">Tiếp →</button>`}`:
-      reveal?`<h2>${esc(w.glyph?w.on+" · "+w.kun+" — "+w.gloss:"")}</h2><p>${esc(w.word)} · ${esc(w.reading||"")} — ${esc(w.meaning||"")}</p>
+      reveal?`<h2>${esc(w.glyph?`${w.glyph} (${w.gloss}) · On ${w.on} / Kun ${w.kun}`:"")}</h2><p>${esc(w.word)}${w.reading?` · ${esc(w.reading)}`:""} — ${esc(w.meaning||"")}</p>
       <button data-do="again">Chưa nhớ</button> <button class="main-act" data-do="good">Đã nhớ</button>`:
       '<button class="main-act" data-do="flip">Lật thẻ</button>'}
     </div>`;
@@ -327,9 +381,13 @@
     if(el.id==="unit-filter"){filter=el.value;reset();}
     if(el.id==="seq-rate") {
       settings.rate=Number(el.value);
+      bgTrack?.setRate(settings.rate);
       if(sk) common.tts.setVoiceSettings({rate:settings.rate});
     }
-    if(el.id==="seq-vi") settings.vi=el.checked;
+    if(el.id==="seq-vi") {
+      settings.vi=el.checked;
+      if(playing) { save(); play(); return; }
+    }
     save();
   });
   root.addEventListener("click",e=>{
@@ -394,14 +452,29 @@
       case "prev-unit": return switchUnit(getUnitIdx()-1);
       case "next-unit": return switchUnit(getUnitIdx()+1);
       case "task": stop();save();return window.openListeningTask(current().task);
-      case "repeat": settings.repeat=settings.repeat%3+1;save();render();break;
+      case "repeat":
+        settings.repeat=settings.repeat%3+1;save();
+        if(playing) play(); else render();
+        break;
+      case "loop":
+        settings.loop=!settings.loop;
+        bgTrack?.setLoop(settings.loop);
+        save();
+        btn.setAttribute("aria-pressed",String(settings.loop));
+        btn.textContent=`🔁 ${settings.loop?"Đang lặp":"Lặp bài"}`;
+        break;
       case "play":
-        if(playing) {stop();status="Đã tạm dừng";sync();}
+        if(bgTrack) {
+          if(playing) bgTrack.pause();
+          else bgTrack.resume();
+        } else if(playing) {stop();status="Đã tạm dừng";sync();}
         else play();
         break;
       case "next": case "prev":
         index=Math.max(0,Math.min(queue.length-1,index+(d.do==="next"?1:-1)));
-        play(!playing);break;
+        if(bgTrack && playing) { bgTrack.seekTo(index); sync(true); save(); }
+        else play(!playing);
+        break;
       case "more":limit+=15;render();break;
       case "all":filter="all";reset();break;
       case "cards":case "quiz":

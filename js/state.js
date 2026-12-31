@@ -300,18 +300,41 @@
     return result;
   }
 
+  const ALL_STORE_KEYS = [
+    "soumatome-n3-v1",
+    "shinkanzen-n3-v1",
+    "daily-v2-irodori",
+    "daily-v2-soumatome",
+    "daily-v2-shinkanzen",
+    "daily-last-v2",
+    "daily-player-v2",
+    "book-voice-v1"
+  ];
+
   function exportBackup() {
+    const stores = { [KEY]: state };
+    for (const k of ALL_STORE_KEYS) {
+      try {
+        const raw = localStorage.getItem(k);
+        if (raw !== null) stores[k] = JSON.parse(raw);
+      } catch {}
+    }
     return JSON.stringify({
       app: "Irodori Note",
-      version: 2,
+      version: 3,
       exportedAt: new Date().toISOString(),
-      data: state
+      data: state,
+      stores
     }, null, 2);
   }
 
   function importBackup(jsonText, onError) {
     const parsed = JSON.parse(jsonText);
-    const incoming = parsed?.data && typeof parsed.data === "object" ? parsed.data : parsed;
+    const incoming = parsed?.data && typeof parsed.data === "object"
+      ? parsed.data
+      : parsed?.stores?.[KEY] && typeof parsed.stores[KEY] === "object"
+      ? parsed.stores[KEY]
+      : parsed;
     if (!incoming || !Array.isArray(incoming.customWords) || !Array.isArray(incoming.learnedLessons)) {
       throw new Error("Tệp sao lưu không đúng định dạng Irodori Note.");
     }
@@ -321,6 +344,13 @@
       favorites: Array.isArray(incoming.favorites) ? incoming.favorites : [],
       history: incoming.history && typeof incoming.history === "object" ? incoming.history : {}
     };
+    if (parsed?.stores && typeof parsed.stores === "object") {
+      for (const k of ALL_STORE_KEYS) {
+        if (Object.hasOwn(parsed.stores, k)) {
+          try { localStorage.setItem(k, JSON.stringify(parsed.stores[k])); } catch {}
+        }
+      }
+    }
     save(onError);
   }
 

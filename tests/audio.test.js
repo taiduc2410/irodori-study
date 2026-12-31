@@ -191,3 +191,55 @@ test("all books, A2 additions and Kanji Days have valid 48kbps CBR AI slices wit
     it.lines.forEach((l,idx)=>checkSlice(lookup(l.text,`${it.id}-${idx}`,"ja-JP",undefined,{role:l.sp,strictRole:true})));
   }
 });
+
+test("lock-screen playlist stitches CBR slices and 3-book backup preserves streak and stores",async()=>{
+  const mem = new Map();
+  const c = app();
+  c.localStorage = {
+    getItem: k => mem.has(k) ? mem.get(k) : null,
+    setItem: (k, v) => mem.set(k, String(v))
+  };
+  // Reload book-common with writable localStorage
+  vm.runInContext(fs.readFileSync("js/book-common.js","utf8"),c,{filename:"js/book-common.js"});
+  let playedBlobSize = 0;
+  c.Blob = class { constructor(parts) { this.size = parts.reduce((s,p)=>s+p.byteLength,0); } };
+  c.URL = { createObjectURL: b => { playedBlobSize = b.size; return "blob:track"; }, revokeObjectURL() {} };
+  c.fetch = async url => {
+    const clean = url.split("?")[0];
+    const buf = fs.readFileSync(clean);
+    return { ok: true, arrayBuffer: async () => buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength) };
+  };
+  let audioEl;
+  c.Audio = class {
+    constructor() { audioEl = this; this.currentTime = 0; this.paused = false; }
+    play() { this.paused = false; this.onplay?.(); return Promise.resolve(); }
+    pause() { this.paused = true; this.onpause?.(); }
+  };
+
+  // Custom words without AI clip gracefully return null so sequential fallback handles them
+  assert.equal(await c.StudyAudio.startPlaylist([{id:"custom-1",word:"駐車",reading:"ちゅうしゃ"}]), null);
+
+  // Authentic Soumatome Kanji words stitch into a single 144-byte-aligned CBR MP3 Blob
+  const items = c.SOUMATOME_N3.kanji[0].words.slice(0,2);
+  const seenIdx = [];
+  const ctrl = await c.StudyAudio.startPlaylist(items, {
+    repeat: 2, vi: true, loop: true, rate: 1.15,
+    onIndex: i => seenIdx.push(i)
+  });
+  assert.ok(ctrl);
+  assert.ok(playedBlobSize > 0 && playedBlobSize % 144 === 0);
+  assert.equal(audioEl.loop, true);
+  assert.equal(audioEl.playbackRate, 1.15);
+  assert.deepEqual(seenIdx, [0]);
+  c.StudyAudio.stop();
+
+  // Unified streak & 3-book backup roundtrip
+  c.BookCommon.touchStreak(new Date("2026-12-30T10:00:00"));
+  c.BookCommon.touchStreak(new Date("2026-12-31T10:00:00"));
+  mem.set("soumatome-n3-v1", JSON.stringify({ learnedKanji: ["sk-1", "sk-2"] }));
+  const dump = c.BookCommon.exportAllProgress();
+  mem.clear();
+  c.BookCommon.importAllProgress(dump);
+  assert.equal(JSON.parse(mem.get("irodori-note-v1")).streak, 2);
+  assert.deepEqual(JSON.parse(mem.get("soumatome-n3-v1")).learnedKanji, ["sk-1", "sk-2"]);
+});

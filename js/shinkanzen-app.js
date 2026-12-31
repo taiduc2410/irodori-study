@@ -69,6 +69,7 @@
 
   function recordResult(id, isCorrect, picked) {
     window.DailyStudy?.rememberTask(id);
+    window.BookCommon.touchStreak?.();
     state.results[id] = { correct: Boolean(isCorrect), picked, ts: Date.now() };
     persist();
   }

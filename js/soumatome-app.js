@@ -189,6 +189,17 @@
 
   /* ==================== 1B. KANJI BOOK VIEW (日本語総まとめ N3 漢字 — 336 KANJI & 857 WORDS) ==================== */
   let kanjiWeek = "1";
+  let maskStudyList = false;
+
+  function syncMaskButtons() {
+    $$("[data-toggle-mask]").forEach(b => {
+      b.setAttribute("aria-pressed", String(maskStudyList));
+      b.classList.toggle("selected", maskStudyList);
+      b.textContent = maskStudyList ? "👁 Hiện cách đọc & nghĩa" : "👁 Che nghĩa tự dò";
+    });
+    $("#sm-kanji-container")?.classList.toggle("is-masked", maskStudyList);
+    $("#sm-vocab-container")?.classList.toggle("is-masked", maskStudyList);
+  }
 
   function foldVi(str) {
     return String(str || "")
@@ -332,6 +343,7 @@
           </section>`;
       })
       .join("");
+    syncMaskButtons();
   }
 
   /* ==================== 2. GRAMMAR VIEW ==================== */
@@ -417,6 +429,7 @@
           </section>`;
       })
       .join("");
+    syncMaskButtons();
   }
 
   function renderGrammarCard(g) {
@@ -486,8 +499,11 @@
     if (whyEl) {
       whyEl.classList.remove("hidden");
       whyEl.innerHTML = `
-        <div style="font-weight:700;color:${pickedIdx === q.answer ? "var(--jade)" : "var(--danger)"}">
-          ${pickedIdx === q.answer ? "✓ Chính xác!" : `✗ Chưa đúng — Đáp án đúng là (${q.answer + 1}) ${esc(q.options[q.answer])}`}
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
+          <span style="font-weight:700;color:${pickedIdx === q.answer ? "var(--jade)" : "var(--danger)"}">
+            ${pickedIdx === q.answer ? "✓ Chính xác!" : `✗ Chưa đúng — Đáp án đúng là (${q.answer + 1}) ${esc(q.options[q.answer])}`}
+          </span>
+          <button type="button" class="sound-button" data-speak-mini="${esc(g.id)}:${qIdx}" style="min-height:28px;padding:2px 9px;font-size:11.5px">🔊 Nghe câu</button>
         </div>
         <div style="color:var(--ink);margin:2px 0 4px">${esc(q.explain)}</div>
         ${q.why.map((w, idx) => `<div style="color:${idx === q.answer ? "var(--jade-ink)" : "var(--text-soft)"}"><strong>(${idx + 1}) ${esc(q.options[idx])}:</strong> ${esc(w)}</div>`).join("")}`;
@@ -592,6 +608,7 @@
           </section>`;
       })
       .join("");
+    syncMaskButtons();
   }
 
   /* ==================== 4. FLASHCARD ENGINE ==================== */
@@ -772,6 +789,7 @@
       fcQueue.splice(pos, 0, card);
     } else {
       fcDone++;
+      window.BookCommon.touchStreak?.();
       if (rating === "master") {
         if (card.kind === "kanji-word" || card.kind === "kanji-char") {
           const targetId = card.kanjiId || card.id;
@@ -800,6 +818,7 @@
       window.DailyStudy?.mistake(q.wordId, !isCorrect);
     }
     state.quizAnswered = (Number(state.quizAnswered) || 0) + 1;
+    window.BookCommon.touchStreak?.();
     if (isCorrect) {
       state.quizCorrect = (Number(state.quizCorrect) || 0) + 1;
       const wIdx = state.wrongQuizIds.indexOf(uid);
@@ -985,6 +1004,23 @@
         speakJapanese(speakBtn.dataset.speakJp, speakBtn.dataset.speakReading, speakBtn.dataset.speakId);
         return;
       }
+      const miniSpeak = e.target.closest("[data-speak-mini]");
+      if (miniSpeak) {
+        const [gId, qIdx] = miniSpeak.dataset.speakMini.split(":");
+        const g = grammarList.find(x => x.id === gId);
+        const q = g?.quiz?.[Number(qIdx)];
+        if (q) speakQuiz(q);
+        return;
+      }
+      if (e.target.closest("[data-toggle-mask]")) {
+        maskStudyList = !maskStudyList;
+        syncMaskButtons();
+        return;
+      }
+      if (maskStudyList && !e.target.closest("button")) {
+        const row = e.target.closest(".sm-kword-row, .sm-vocab-card");
+        if (row) { row.classList.toggle("peek"); return; }
+      }
 
       // Start the vocabulary or kanji tab on the day visible in the daily workspace.
       if (currentView === "overview" && e.target.closest('[data-view="vocab"]')) {
@@ -1053,6 +1089,7 @@
       const td = e.target.closest("[data-toggle-day]");
       if (td) {
         const added = toggleInArray(state.completedDays, td.dataset.toggleDay);
+        if (added) window.BookCommon.touchStreak?.();
         persist();
         if (currentView === "kanji") renderKanji();
         if (currentView === "grammar") renderGrammar();
@@ -1065,6 +1102,7 @@
       const lk = e.target.closest("[data-learn-kanji]");
       if (lk) {
         const added = toggleInArray(state.learnedKanji, lk.dataset.learnKanji);
+        if (added) window.BookCommon.touchStreak?.();
         persist();
         renderKanji();
         if (added) toast("Đã đánh dấu thuộc chữ Kanji ✓");
@@ -1073,6 +1111,7 @@
       const lg = e.target.closest("[data-learn-grammar]");
       if (lg) {
         const added = toggleInArray(state.learnedGrammar, lg.dataset.learnGrammar);
+        if (added) window.BookCommon.touchStreak?.();
         persist();
         renderGrammar();
         if (added) toast("Đã đánh dấu thuộc mẫu ngữ pháp ✓");
@@ -1080,7 +1119,8 @@
       }
       const lv = e.target.closest("[data-learn-vocab]");
       if (lv) {
-        toggleInArray(state.learnedVocab, lv.dataset.learnVocab);
+        const added = toggleInArray(state.learnedVocab, lv.dataset.learnVocab);
+        if (added) window.BookCommon.touchStreak?.();
         persist();
         renderVocab();
         return;

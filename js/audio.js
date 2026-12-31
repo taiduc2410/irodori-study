@@ -6,6 +6,8 @@
   const bundles = new Map();
   let active = null;
   let player = null;
+  let playlistPlayer = null;
+  let silenceBufPromise = null;
 
   function refreshVoices() {
     try { return supported ? Array.from(synth.getVoices()) : []; }
@@ -267,8 +269,222 @@
     }
   }
 
+  async function loadSilenceBuffer() {
+    if (!silenceBufPromise) {
+      const url = window.IRODORI_VOCAB_AUDIO?.silenceUrl || window.BOOKS_AI_AUDIO?.silenceUrl;
+      if (!url) throw new Error("Missing silence");
+      silenceBufPromise = fetchArrayBuffer(url).catch(err => {
+        silenceBufPromise = null;
+        throw err;
+      });
+    }
+    return silenceBufPromise;
+  }
+
+  function clearPlaylistSession() {
+    if (!("mediaSession" in navigator)) return;
+    try {
+      navigator.mediaSession.metadata = null;
+      navigator.mediaSession.playbackState = "none";
+      for (const act of ["play", "pause", "stop", "previoustrack", "nexttrack"]) {
+        navigator.mediaSession.setActionHandler(act, null);
+      }
+    } catch {}
+  }
+
+  // Build one seamless 48kbps CBR MP3 track for iOS/Android lock-screen background & loop listening.
+  async function startPlaylist(items, opts = {}) {
+    stop();
+    if (!items?.length || location.protocol === "file:") return null;
+    const {
+      startIndex = 0, repeat = 1, vi = false, loop = false, rate = 1,
+      title = "Luyện nghe tiếng Nhật", strictRole = false,
+      getJaText = w => w.word, onIndex, onPhase, onEnd, onPauseState
+    } = opts;
+
+    const needed = new Set();
+    const resolved = [];
+    for (const w of items) {
+      const jaClip = findAiClip(getJaText(w), w.id, "ja-JP", w.reading, { role: w.role, strictRole });
+      if (!jaClip) return null;
+      needed.add(jaClip[0]);
+      let viClip = null;
+      if (vi && w.meaning) {
+        viClip = findAiClip(w.meaning, w.id, "vi-VN");
+        if (!viClip) return null;
+        needed.add(viClip[0]);
+      }
+      resolved.push({ w, jaClip, viClip });
+    }
+
+    if (!playlistPlayer) {
+      playlistPlayer = new Audio();
+      playlistPlayer.playsInline = true;
+    }
+    const audio = playlistPlayer;
+    const silenceUrl = window.IRODORI_VOCAB_AUDIO?.silenceUrl || window.BOOKS_AI_AUDIO?.silenceUrl;
+    if (silenceUrl) {
+      try { audio.src = silenceUrl; audio.loop = false; audio.play().catch(() => {}); } catch {}
+    }
+
+    let blobUrl = null;
+    const job = active = {
+      cancel() {
+        job.stopped = true;
+        audio.onended = audio.onerror = audio.ontimeupdate = audio.onplay = audio.onpause = audio.onloadedmetadata = null;
+        audio.pause();
+        audio.loop = false;
+        if (blobUrl) { URL.revokeObjectURL(blobUrl); blobUrl = null; }
+        clearPlaylistSession();
+      }
+    };
+
+    try {
+      const [silBuf] = await Promise.all([loadSilenceBuffer(), ...Array.from(needed).map(loadBundle)]);
+      if (active !== job || job.stopped) return null;
+
+      const silMs = window.IRODORI_VOCAB_AUDIO?.silenceMs || window.BOOKS_AI_AUDIO?.silenceMs || 1008;
+      const halfSil = silBuf.slice(0, Math.floor(silBuf.byteLength / 2 / 144) * 144);
+      const halfMs = Math.round((halfSil.byteLength / 144) * 24);
+      const parts = [];
+      const timeline = [];
+      let cursorMs = 0;
+      const reps = Math.max(1, Number(repeat) || 1);
+
+      for (let i = 0; i < resolved.length; i++) {
+        const { jaClip, viClip } = resolved[i];
+        const jaBuf = await loadBundle(jaClip[0]);
+        if (jaClip[1] + jaClip[2] > jaBuf.byteLength) throw new Error("Incomplete JA slice");
+        const jaSlice = jaBuf.slice(jaClip[1], jaClip[1] + jaClip[2]);
+        const startSec = cursorMs / 1000;
+
+        for (let r = 0; r < reps; r++) {
+          if (r > 0) { parts.push(halfSil); cursorMs += halfMs; }
+          parts.push(jaSlice);
+          cursorMs += jaClip[3];
+        }
+        parts.push(halfSil);
+        cursorMs += halfMs;
+
+        const viSec = cursorMs / 1000;
+        if (vi && viClip) {
+          const viBuf = await loadBundle(viClip[0]);
+          if (viClip[1] + viClip[2] > viBuf.byteLength) throw new Error("Incomplete VI slice");
+          parts.push(viBuf.slice(viClip[1], viClip[1] + viClip[2]));
+          cursorMs += viClip[3];
+          parts.push(silBuf);
+          cursorMs += silMs;
+        } else {
+          parts.push(halfSil);
+          cursorMs += halfMs;
+        }
+        timeline.push({ index: i, startSec, viSec, endSec: cursorMs / 1000 });
+      }
+
+      if (active !== job || job.stopped) return null;
+      blobUrl = URL.createObjectURL(new Blob(parts, { type: "audio/mpeg" }));
+      let curIdx = Math.max(0, Math.min(timeline.length - 1, startIndex));
+      let lastTime = 0;
+      let loopTurn = 1;
+
+      const seekIdx = idx => {
+        curIdx = Math.max(0, Math.min(timeline.length - 1, idx));
+        try { audio.currentTime = timeline[curIdx].startSec; } catch {}
+        onIndex?.(curIdx, loopTurn);
+      };
+
+      audio.pause();
+      audio.src = blobUrl;
+      audio.loop = Boolean(loop);
+      audio.playbackRate = Number(rate) || 1;
+      audio.onloadedmetadata = () => {
+        if (curIdx > 0) {
+          try { audio.currentTime = timeline[curIdx].startSec; } catch {}
+        }
+      };
+
+      audio.ontimeupdate = () => {
+        if (active !== job || job.stopped) return;
+        const t = audio.currentTime || 0;
+        if (audio.loop && t + 1.2 < lastTime) loopTurn++;
+        lastTime = t;
+        let hit = timeline[0];
+        for (let i = 0; i < timeline.length; i++) {
+          if (t >= timeline[i].startSec && t < timeline[i].endSec) { hit = timeline[i]; break; }
+        }
+        if (hit) {
+          if (hit.index !== curIdx) {
+            curIdx = hit.index;
+            onIndex?.(curIdx, loopTurn);
+          }
+          onPhase?.(vi && t >= hit.viSec ? "vi" : "ja", loopTurn);
+        }
+      };
+      audio.onplay = () => {
+        onPauseState?.(false);
+        if ("mediaSession" in navigator) {
+          try { navigator.mediaSession.playbackState = "playing"; } catch {}
+        }
+      };
+      audio.onpause = () => {
+        if (!job.stopped && !audio.ended) {
+          onPauseState?.(true);
+          if ("mediaSession" in navigator) {
+            try { navigator.mediaSession.playbackState = "paused"; } catch {}
+          }
+        }
+      };
+      audio.onended = () => {
+        if (audio.loop || job.stopped) return;
+        stop();
+        onEnd?.();
+      };
+      audio.onerror = () => {
+        if (job.stopped) return;
+        stop();
+        onEnd?.(true);
+      };
+
+      if ("mediaSession" in navigator) {
+        try {
+          navigator.mediaSession.metadata = new MediaMetadata({
+            title,
+            artist: "Nihongo Study Studio · Giọng AI",
+            artwork: [
+              { src: "assets/icons/icon-192.png", sizes: "192x192", type: "image/png" },
+              { src: "assets/icons/icon-512.png", sizes: "512x512", type: "image/png" }
+            ]
+          });
+          navigator.mediaSession.setActionHandler("play", () => audio.play().catch(() => {}));
+          navigator.mediaSession.setActionHandler("pause", () => audio.pause());
+          navigator.mediaSession.setActionHandler("stop", () => { stop(); onEnd?.(); });
+          navigator.mediaSession.setActionHandler("previoustrack", () => seekIdx(curIdx - 1));
+          navigator.mediaSession.setActionHandler("nexttrack", () => seekIdx(curIdx + 1));
+        } catch {}
+      }
+
+      onIndex?.(curIdx, loopTurn);
+      await audio.play();
+      if (curIdx > 0 && Math.abs((audio.currentTime || 0) - timeline[curIdx].startSec) > 0.6) {
+        try { audio.currentTime = timeline[curIdx].startSec; } catch {}
+      }
+
+      return {
+        setRate(r) { audio.playbackRate = Number(r) || 1; },
+        setLoop(b) { audio.loop = Boolean(b); },
+        seekTo: seekIdx,
+        pause() { audio.pause(); },
+        resume() { return audio.play(); },
+        get paused() { return audio.paused; }
+      };
+    } catch {
+      if (active === job) stop();
+      return null;
+    }
+  }
+
   window.StudyAudio = {
-    supported, refreshVoices, getVoicesFor, genderOf, pick, play, stop,
+    supported, refreshVoices, getVoicesFor, genderOf, pick, play, stop, startPlaylist,
     fetchArrayBuffer, loadBundle, findAiClip,
     onVoices(fn) { listeners.add(fn); return () => listeners.delete(fn); }
   };

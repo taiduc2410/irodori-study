@@ -655,6 +655,27 @@
   }
 }
 
+/* Self-test reading & meaning mask mode ("Che nghĩa tự dò") */
+[data-toggle-mask][aria-pressed="true"] {
+  border-color: var(--jade);
+  background: var(--jade-pale);
+  color: var(--jade-ink);
+}
+.is-masked .sm-kword-row:not(:hover, :focus-within, .peek) .sm-kword-jp small,
+.is-masked .sm-kword-row:not(:hover, :focus-within, .peek) .sm-kword-vi,
+.is-masked .sm-vocab-card:not(:hover, :focus-within, .peek) .sm-vocab-word small,
+.is-masked .sm-vocab-card:not(:hover, :focus-within, .peek) .sm-vocab-meaning,
+.is-masked .sm-vocab-card:not(:hover, :focus-within, .peek) .sm-vocab-ex span small {
+  filter: blur(5px);
+  opacity: 0.32;
+  user-select: none;
+  transition: filter .15s ease, opacity .15s ease;
+}
+.is-masked .sm-kword-row,
+.is-masked .sm-vocab-card {
+  cursor: pointer;
+}
+
 /* Vocabulary Grid Cards */
 .sm-vocab-grid {
   display: grid;

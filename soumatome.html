@@ -14,22 +14,22 @@
   <title>Soumatome N3 — Sách Kanji (336 chữ), Từ vựng, Ngữ pháp &amp; Trắc nghiệm giải thích lỗi sai</title>
   <link rel="stylesheet" href="styles/tokens.css">
   <link rel="stylesheet" href="styles/app.css">
-  <link rel="stylesheet" href="styles/books.css?v=6">
+  <link rel="stylesheet" href="styles/books.css?v=7">
   <script>try{var t=localStorage.getItem("irodori-theme-v1");if(t==="dark"||t==="light")document.documentElement.dataset.theme=t}catch(e){}</script>
   <script src="data/vocab-audio.js?v=2" defer></script>
-  <script src="data/books-audio.js?v=6" defer></script>
+  <script src="data/books-audio.js?v=7" defer></script>
   <script src="data/soumatome-n3-grammar-1.js" defer></script>
   <script src="data/soumatome-n3-grammar-2.js" defer></script>
-  <script src="data/soumatome-n3-vocab-1.js?v=6" defer></script>
-  <script src="data/soumatome-n3-vocab-2.js?v=6" defer></script>
-  <script src="data/soumatome-n3-kanji-1.js?v=6" defer></script>
-  <script src="data/soumatome-n3-kanji-2.js?v=6" defer></script>
-  <script src="js/audio.js?v=6" defer></script>
-  <script src="js/book-common.js?v=6" defer></script>
-  <script src="data/kanji-days.js?v=6" defer></script>
-  <script src="js/soumatome-app.js?v=6" defer></script>
-  <link rel="stylesheet" href="styles/study.css?v=6">
-  <script src="js/study.js?v=6" defer></script>
+  <script src="data/soumatome-n3-vocab-1.js?v=7" defer></script>
+  <script src="data/soumatome-n3-vocab-2.js?v=7" defer></script>
+  <script src="data/soumatome-n3-kanji-1.js?v=7" defer></script>
+  <script src="data/soumatome-n3-kanji-2.js?v=7" defer></script>
+  <script src="js/audio.js?v=7" defer></script>
+  <script src="js/book-common.js?v=7" defer></script>
+  <script src="data/kanji-days.js?v=7" defer></script>
+  <script src="js/soumatome-app.js?v=7" defer></script>
+  <link rel="stylesheet" href="styles/study.css?v=7">
+  <script src="js/study.js?v=7" defer></script>
 </head>
 <body data-book="soumatome">
   <div class="app-shell">
@@ -184,6 +184,7 @@
                 <option value="learned">Đã thuộc ✓</option>
                 <option value="starred">Đánh dấu ★</option>
               </select>
+              <button type="button" class="button button-outline" data-toggle-mask="1" aria-pressed="false">👁 Che nghĩa tự dò</button>
               <button type="button" class="button button-outline" id="btn-fc-filtered-kanji">↻ Ôn thẻ từ Kanji</button>
               <button type="button" class="button button-jade" id="btn-quiz-filtered-kanji">問 Trắc nghiệm Kanji</button>
             </div>
@@ -276,6 +277,7 @@
                 <option value="learned">Đã nhớ ✓</option>
                 <option value="starred">Đánh dấu ★</option>
               </select>
+              <button type="button" class="button button-outline" data-toggle-mask="1" aria-pressed="false">👁 Che nghĩa tự dò</button>
               <button type="button" class="button button-outline" id="btn-fc-filtered-vocab">↻ Ôn thẻ</button>
               <button type="button" class="button button-jade" id="btn-quiz-filtered-vocab">問 Trắc nghiệm</button>
             </div>
