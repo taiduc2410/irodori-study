@@ -521,6 +521,140 @@
   font-size: 11.5px;
 }
 
+/* Horizontal non-wrapping pill scroller (Modern Web Guidance) */
+.scroller-pills {
+  display: flex;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  scroll-snap-type: inline proximity;
+  padding-block-end: 2px;
+}
+.scroller-pills > button {
+  flex: none;
+  scroll-snap-align: start;
+}
+
+/* Soumatome N3 Kanji Book Cards (336 Kanji & 857 Textbook Words) */
+.sm-kanji-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+.sm-kanji-card {
+  padding: 16px 18px;
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.sm-kanji-card.is-learned {
+  border-color: rgba(0, 106, 97, 0.5);
+}
+.sm-kanji-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+.sm-kanji-identity {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  min-width: 0;
+}
+.sm-kanji-seal {
+  width: 58px;
+  height: 58px;
+  border-radius: 14px;
+  background: var(--jade-pale);
+  color: var(--jade-ink);
+  border: 1px solid rgba(0, 106, 97, 0.16);
+  display: grid;
+  place-items: center;
+  font-size: 33px;
+  font-weight: 700;
+  flex-shrink: 0;
+  line-height: 1;
+}
+.sm-kanji-meta {
+  min-width: 0;
+}
+.sm-hanviet-badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: var(--surface-soft);
+  color: var(--jade-ink);
+  font-family: var(--mono);
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+:root[data-theme="dark"] .sm-hanviet-badge {
+  color: var(--jade);
+}
+.sm-kanji-readings {
+  margin: 5px 0 0;
+  font-size: 12.5px;
+  color: var(--text-soft);
+  line-height: 1.45;
+}
+.sm-kanji-readings b {
+  color: var(--ink);
+  font-weight: 600;
+}
+.sm-kanji-words {
+  display: grid;
+  gap: 7px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--border);
+}
+.sm-kword-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 7px 10px;
+  border-radius: 9px;
+  background: var(--surface-muted);
+  border: 1px solid var(--border);
+}
+.sm-kword-copy {
+  min-width: 0;
+  flex: 1;
+}
+.sm-kword-jp {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.sm-kword-jp b {
+  font-size: 16.5px;
+  font-weight: 700;
+  color: var(--ink);
+}
+.sm-kword-jp small {
+  font-size: 13px;
+  color: var(--jade);
+  font-weight: 600;
+}
+.sm-kword-vi {
+  display: block;
+  font-size: 12.5px;
+  color: var(--text-soft);
+  margin-top: 1px;
+}
+@media (max-width: 860px) {
+  .sm-kanji-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 /* Vocabulary Grid Cards */
 .sm-vocab-grid {
   display: grid;

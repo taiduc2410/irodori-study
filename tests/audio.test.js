@@ -171,7 +171,7 @@ test("all books, A2 additions and Kanji Days have valid 48kbps CBR AI slices wit
   for(const l of c.IRODORI_A2){
     checkSlice(lookup(l.title,undefined,"ja-JP",l.kana));
   }
-  for(const [items,count] of [[c.SOUMATOME_N3.vocab,360],[c.KANJI_DAYS.flat(),90]]){
+  for(const [items,count] of [[c.SOUMATOME_N3.vocab,360],[c.KANJI_DAYS.flat(),90],[c.SOUMATOME_N3.kanji.flatMap(k=>k.words),857]]){
     assert.equal(items.filter(w=>lookup(w.word,undefined,"ja-JP",w.reading)).length,count);
     for(const w of items){
       checkSlice(lookup(w.word,w.id,"ja-JP",w.reading));

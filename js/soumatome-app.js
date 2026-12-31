@@ -4,19 +4,36 @@
   const STORAGE_KEY = "soumatome-n3-v1";
 
   const WEEK_META = {
-    1: { title: "Tuần 1 · Hội thoại & Đời sống hằng ngày", grammarSub: "Dạng rút gọn văn nói, cuối câu, mức độ", vocabSub: "Nhà cửa, việc nhà, nấu ăn, mua sắm, sức khỏe" },
-    2: { title: "Tuần 2 · Thời gian, Trạng thái & Xã hội", grammarSub: "Khoảng thời gian, thời điểm, dở dang, kéo dài", vocabSub: "Giao thông, đô thị, du lịch, thời tiết, tin tức" },
-    3: { title: "Tuần 3 · Mục đích, Nguyên nhân & Công việc", grammarSub: "ように/ために, おかげで/せいで, わけ, quyết định", vocabSub: "Trường học, thi cử, công sở, tìm việc, máy tính" },
-    4: { title: "Tuần 4 · Phỏng đoán, Truyền đạt & Cảm xúc", grammarSub: "はず, ようだ/そうだ, khuynh hướng, lời khuyên", vocabSub: "Tính cách, cảm xúc, quan hệ, ứng xử, trạng thái" },
-    5: { title: "Tuần 5 · Điều kiện, Nghịch tiếp & Từ loại", grammarSub: "Giả định, のに/くせに, にしては/わりに, thay thế", vocabSub: "Động từ ghép, tự/tha động từ, phó từ, từ láy" },
-    6: { title: "Tuần 6 · Văn viết, Kính ngữ & Từ dễ nhầm", grammarSub: "について/に対して, にとって/として, sai khiến, kính ngữ", vocabSub: "Katakana, Kanji hay thi, từ gần nghĩa, cách dùng từ" }
+    1: { title: "Tuần 1 · Giao thông, Biển báo & Đời sống", kanjiSub: "Bãi đỗ xe, vạch qua đường, biển báo, sân ga, tàu tốc hành, xe buýt (58 chữ)", grammarSub: "Dạng rút gọn văn nói, cuối câu, mức độ", vocabSub: "Nhà cửa, việc nhà, nấu ăn, mua sắm, sức khỏe" },
+    2: { title: "Tuần 2 · Khu phố, Cơ sở công cộng & Xã hội", kanjiSub: "Nhà hàng, cấm hút thuốc, bản đồ du lịch, khu phố, bệnh viện, khẩn cấp (55 chữ)", grammarSub: "Khoảng thời gian, thời điểm, dở dang, kéo dài", vocabSub: "Giao thông, đô thị, du lịch, thời tiết, tin tức" },
+    3: { title: "Tuần 3 · Thiết bị, Sinh hoạt & Công việc", kanjiSub: "Bảo quản lạnh, hạn dùng, máy bán tự động, nấu ăn, máy photo, điện thoại (57 chữ)", grammarSub: "ように/ために, おかげで/せいで, わけ, quyết định", vocabSub: "Trường học, thi cử, công sở, tìm việc, máy tính" },
+    4: { title: "Tuần 4 · Mua sắm, Đơn từ & Giao nhận", kanjiSub: "Đồ dùng, quảng cáo, mua qua mạng, đơn đăng ký, đặt hàng, giấy báo vắng (55 chữ)", grammarSub: "はず, ようだ/そうだ, khuynh hướng, lời khuyên", vocabSub: "Tính cách, cảm xúc, quan hệ, ứng xử, trạng thái" },
+    5: { title: "Tuần 5 · Thư từ, Lớp học & Sức khỏe", kanjiSub: "Gửi email, phiếu khảo sát, lớp tiếng Nhật, bài văn, nha khoa, khám sức khỏe (55 chữ)", grammarSub: "Giả định, のに/くせに, にしては/わりに, thay thế", vocabSub: "Động từ ghép, tự/tha động từ, phó từ, từ láy" },
+    6: { title: "Tuần 6 · Thời sự, Kinh tế, Môi trường & Chính trị", kanjiSub: "Dự báo thời tiết, tuyển dụng, thể thao, kinh tế, nóng lên toàn cầu, chính trị (56 chữ)", grammarSub: "について/に対して, にとって/として, sai khiến, kính ngữ", vocabSub: "Katakana, Kanji hay thi, từ gần nghĩa, cách dùng từ" }
   };
 
-  const data = window.SOUMATOME_N3 || { grammar: [], vocab: [], vocabQuiz: [] };
+  const data = window.SOUMATOME_N3 || { grammar: [], vocab: [], vocabQuiz: [], kanji: [], kanjiQuiz: [] };
   const grammarList = [...(data.grammar || [])].sort((a, b) => a.week - b.week || a.day - b.day || a.id.localeCompare(b.id));
   const vocabList = [...(data.vocab || [])].sort((a, b) => a.week - b.week || a.day - b.day || a.id.localeCompare(b.id));
+  const kanjiList = [...(data.kanji || [])].sort((a, b) => a.week - b.week || a.day - b.day || a.n - b.n);
+  const kanjiWordsList = kanjiList.flatMap(k =>
+    (k.words || []).map(wd => ({
+      ...wd,
+      kanjiId: k.id,
+      week: k.week,
+      day: k.day,
+      dayJp: k.dayJp,
+      dayTitle: k.dayTitle,
+      glyph: k.glyph,
+      hanViet: k.hanViet,
+      gloss: k.gloss,
+      on: k.on,
+      kun: k.kun
+    }))
+  );
+  const kanjiById = new Map(kanjiList.map(k => [k.id, k]));
 
-  // Build unified quiz bank (grammar + vocabQuiz)
+  // Build unified quiz bank (grammar + vocabQuiz + kanjiQuiz)
   const vocabDayTitleMap = new Map();
   for (const v of vocabList) {
     vocabDayTitleMap.set(`${v.week}-${v.day}`, v.dayTitle);
@@ -50,13 +67,33 @@
       answer: vq.answer,
       explain: vq.explain,
       why: vq.why
-    }))
+    })),
+    ...(data.kanjiQuiz || []).map(kq => {
+      const k = kanjiById.get(kq.kanjiId);
+      return {
+        uid: kq.id,
+        category: "kanji",
+        week: kq.week,
+        day: kq.day,
+        refId: kq.kanjiId,
+        wordId: kq.wordId,
+        speakWord: kq.speakWord,
+        speakReading: kq.speakReading,
+        refTitle: k ? `Sách Kanji · ${k.glyph} (${k.hanViet}: ${k.gloss})` : `Sách Kanji Tuần ${kq.week} Ngày ${kq.day}`,
+        q: kq.q,
+        options: kq.options,
+        answer: kq.answer,
+        explain: kq.explain,
+        why: kq.why
+      };
+    })
   ];
 
   const defaultState = {
     completedDays: [],
     learnedGrammar: [],
     learnedVocab: [],
+    learnedKanji: [],
     starred: [],
     wrongQuizIds: [],
     quizAnswered: 0,
@@ -64,7 +101,7 @@
   };
 
   let state = load(STORAGE_KEY, defaultState);
-  for (const k of ["completedDays", "learnedGrammar", "learnedVocab", "starred", "wrongQuizIds"]) {
+  for (const k of ["completedDays", "learnedGrammar", "learnedVocab", "learnedKanji", "starred", "wrongQuizIds"]) {
     if (!Array.isArray(state[k])) state[k] = [];
   }
 
@@ -84,6 +121,7 @@
   }
 
   function updateHeaderBadges() {
+    if ($("#nav-kanji-count")) $("#nav-kanji-count").textContent = kanjiList.length;
     $("#nav-grammar-count").textContent = grammarList.length;
     $("#nav-vocab-count").textContent = vocabList.length;
     $("#nav-wrong-badge").textContent = state.wrongQuizIds.length;
@@ -91,34 +129,40 @@
 
   /* ==================== 1. OVERVIEW ==================== */
   function renderOverview() {
-    const doneDays = state.completedDays.length;
+    const doneDays = state.completedDays.filter(d => /^W\d+-D\d+$/.test(d)).length;
+    const kDoneDays = state.completedDays.filter(d => /^KW\d+-D\d+$/.test(d)).length;
     const gLearned = state.learnedGrammar.length;
     const vLearned = state.learnedVocab.length;
+    const kLearned = state.learnedKanji.length;
     const wrongCount = state.wrongQuizIds.length;
 
-    $("#sm-days-progress-label").textContent = `${doneDays} / 30 ngày hoàn thành`;
-    $("#sm-days-progress-bar").style.width = `${Math.min(100, Math.round((doneDays / 30) * 100))}%`;
+    $("#sm-days-progress-label").textContent = `${doneDays}/30 ngày Từ·NP · ${kDoneDays}/42 bài Kanji`;
+    $("#sm-days-progress-bar").style.width = `${Math.min(100, Math.round(((doneDays + kDoneDays) / 72) * 100))}%`;
+    if ($("#sm-stat-kanji")) {
+      $("#sm-stat-kanji").textContent = `${kLearned} / ${kanjiList.length}`;
+      $("#sm-stat-kanji-sub").textContent = `chữ Kanji · ${kanjiWordsList.length} từ trong sách`;
+    }
     $("#sm-stat-grammar").textContent = `${gLearned} / ${grammarList.length}`;
     $("#sm-stat-vocab").textContent = `${vLearned} / ${vocabList.length}`;
     $("#sm-stat-wrong").textContent = wrongCount;
 
     if (state.quizAnswered > 0) {
       const pct = Math.round((state.quizCorrect / state.quizAnswered) * 100);
-      $("#sm-stat-acc").textContent = `${pct}%`;
-      $("#sm-stat-acc-sub").textContent = `Đúng ${state.quizCorrect} / ${state.quizAnswered} câu đã làm`;
+      $("#sm-stat-acc-sub").textContent = `câu sai · Chính xác ${pct}% (${state.quizCorrect}/${state.quizAnswered}) ↗`;
     } else {
-      $("#sm-stat-acc").textContent = "—";
-      $("#sm-stat-acc-sub").textContent = "Chưa làm lượt trắc nghiệm nào";
+      $("#sm-stat-acc-sub").textContent = "câu sai cần làm lại ↗";
     }
 
     const weeksHtml = [1, 2, 3, 4, 5, 6].map(w => {
       const meta = WEEK_META[w];
       const daysDone = [1, 2, 3, 4, 5].filter(d => state.completedDays.includes(`W${w}-D${d}`)).length;
+      const wKanji = kanjiList.filter(k => k.week === w);
+      const wKanjiDone = wKanji.filter(k => state.learnedKanji.includes(k.id)).length;
       const wGrammar = grammarList.filter(g => g.week === w);
       const wGrammarDone = wGrammar.filter(g => state.learnedGrammar.includes(g.id)).length;
       const wVocab = vocabList.filter(v => v.week === w);
       const wVocabDone = wVocab.filter(v => state.learnedVocab.includes(v.id)).length;
-      const pct = Math.round(((wGrammarDone + wVocabDone) / Math.max(1, wGrammar.length + wVocab.length)) * 100);
+      const pct = Math.round(((wKanjiDone + wGrammarDone + wVocabDone) / Math.max(1, wKanji.length + wGrammar.length + wVocab.length)) * 100);
 
       return `
         <article class="week-card">
@@ -127,18 +171,167 @@
             <span class="result-count">${daysDone}/5 ngày · ${pct}%</span>
           </div>
           <h3>${esc(meta.title.replace(/^Tuần \d+ · /, ""))}</h3>
-          <p><strong>Ngữ pháp (${wGrammarDone}/${wGrammar.length}):</strong> ${esc(meta.grammarSub)}</p>
+          <p><strong>Sách Kanji (${wKanjiDone}/${wKanji.length}):</strong> ${esc(meta.kanjiSub)}</p>
           <p><strong>Từ vựng (${wVocabDone}/${wVocab.length}):</strong> ${esc(meta.vocabSub)}</p>
+          <p><strong>Ngữ pháp (${wGrammarDone}/${wGrammar.length}):</strong> ${esc(meta.grammarSub)}</p>
           <div class="mini-bar" style="margin-top:4px"><span style="width:${pct}%"></span></div>
           <div class="week-card-actions">
-            <button type="button" class="button button-outline" data-jump-grammar="${w}">Ngữ pháp</button>
+            <button type="button" class="button button-outline" data-jump-kanji="${w}">Kanji</button>
             <button type="button" class="button button-outline" data-jump-vocab="${w}">Từ vựng</button>
-            <button type="button" class="button button-jade" data-jump-quiz-week="${w}">Trắc nghiệm</button>
+            <button type="button" class="button button-outline" data-jump-grammar="${w}">Ngữ pháp</button>
+            <button type="button" class="button button-jade" data-jump-quiz-week="${w}">Đề thi</button>
           </div>
         </article>`;
     }).join("");
 
     $("#sm-week-grid").innerHTML = weeksHtml;
+  }
+
+  /* ==================== 1B. KANJI BOOK VIEW (日本語総まとめ N3 漢字 — 336 KANJI & 857 WORDS) ==================== */
+  let kanjiWeek = "1";
+
+  function foldVi(str) {
+    return String(str || "")
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/đ/g, "d")
+      .replace(/Đ/g, "D")
+      .toLowerCase();
+  }
+
+  function getFilteredKanji() {
+    const rawQ = ($("#sm-kanji-search")?.value || "").trim();
+    const q = rawQ.toLowerCase();
+    const qFold = foldVi(rawQ);
+    const day = $("#sm-kanji-day")?.value || "all";
+    const status = $("#sm-kanji-status")?.value || "all";
+
+    return kanjiList.filter(k => {
+      if (kanjiWeek !== "all" && String(k.week) !== kanjiWeek) return false;
+      if (day !== "all" && String(k.day) !== day) return false;
+      if (status === "learned" && !state.learnedKanji.includes(k.id)) return false;
+      if (status === "unlearned" && state.learnedKanji.includes(k.id)) return false;
+      if (status === "starred" && !state.starred.includes(k.id) && !k.words.some(w => state.starred.includes(w.id))) return false;
+      if (q) {
+        const hay = [
+          k.glyph, k.hanViet, k.gloss, k.on, k.kun, k.dayJp, k.dayTitle,
+          ...k.words.flatMap(w => [w.word, w.reading, w.meaning])
+        ].join(" ");
+        if (!hay.toLowerCase().includes(q) && !foldVi(hay).includes(qFold)) return false;
+      }
+      return true;
+    });
+  }
+
+  function renderKanji() {
+    if (!$("#sm-kanji-container")) return;
+    renderWeekPills("#kanji-week-pills", kanjiWeek, "data-k-week");
+    const displayMode = $("#sm-kanji-display")?.value || "cards";
+    const list = getFilteredKanji();
+    const wordTotalInFilter = list.reduce((sum, k) => sum + k.words.length, 0);
+    $("#kanji-result-count").textContent = `${list.length}/${kanjiList.length} chữ Kanji · ${wordTotalInFilter} từ vựng trong sách`;
+
+    if (!list.length) {
+      $("#sm-kanji-container").innerHTML = `<div class="review-empty"><span>漢</span><h3>Không tìm thấy chữ Kanji hoặc từ ghép phù hợp</h3><p>Hãy thử chọn tuần khác hoặc xóa từ khóa tìm kiếm.</p></div>`;
+      return;
+    }
+
+    const groups = new Map();
+    for (const k of list) {
+      const key = `${k.week}-${k.day}`;
+      if (!groups.has(key)) {
+        groups.set(key, { week: k.week, day: k.day, dayJp: k.dayJp, dayTitle: k.dayTitle, items: [] });
+      }
+      groups.get(key).items.push(k);
+    }
+
+    $("#sm-kanji-container").innerHTML = Array.from(groups.values())
+      .map(group => {
+        const dayKey = `KW${group.week}-D${group.day}`;
+        const dayDone = state.completedDays.includes(dayKey);
+        const lessonIdx = (group.week - 1) * 7 + (group.day - 1);
+        const groupWords = group.items.flatMap(k => k.words.map(w => ({ ...w, k })));
+
+        const bodyHtml = displayMode === "words"
+          ? `<div class="sm-vocab-grid">
+              ${groupWords.map(({ k, ...wd }) => {
+                const learned = state.learnedKanji.includes(k.id);
+                const starred = state.starred.includes(wd.id) || state.starred.includes(k.id);
+                return `
+                  <article class="sm-vocab-card ${learned ? "is-learned" : ""}">
+                    <div class="sm-vocab-head">
+                      <div class="sm-vocab-word">
+                        <b lang="ja">${esc(wd.word)}</b>
+                        <small lang="ja">${esc(wd.reading)}</small>
+                      </div>
+                      <div class="sm-card-tools">
+                        <button type="button" class="icon-play-btn" data-speak-id="${esc(wd.id)}" data-speak-jp="${esc(wd.word)}" data-speak-reading="${esc(wd.reading)}" title="Nghe từ vựng" aria-label="Nghe ${esc(wd.word)}">🔊</button>
+                        <button type="button" class="star-btn ${starred ? "active" : ""}" data-star="${esc(wd.id)}" aria-label="Đánh dấu">${starred ? "★" : "☆"}</button>
+                      </div>
+                    </div>
+                    <div class="sm-vocab-meaning">${esc(wd.meaning)}</div>
+                    <span class="sm-hanviet-badge">${esc(k.glyph)} · ${esc(k.hanViet)} (${esc(k.gloss)})</span>
+                  </article>`;
+              }).join("")}
+            </div>`
+          : `<div class="sm-kanji-grid">
+              ${group.items.map(k => {
+                const learned = state.learnedKanji.includes(k.id);
+                const starred = state.starred.includes(k.id);
+                return `
+                  <article class="sm-kanji-card ${learned ? "is-learned" : ""}" id="kcard-${esc(k.id)}">
+                    <div class="sm-kanji-top">
+                      <div class="sm-kanji-identity">
+                        <div class="sm-kanji-seal" lang="ja">${esc(k.glyph)}</div>
+                        <div class="sm-kanji-meta">
+                          <span class="sm-hanviet-badge">${esc(k.hanViet)} · ${esc(k.gloss)}</span>
+                          <p class="sm-kanji-readings">
+                            <b>On:</b> <span lang="ja">${esc(k.on)}</span> · <b>Kun:</b> <span lang="ja">${esc(k.kun)}</span>
+                          </p>
+                        </div>
+                      </div>
+                      <div class="sm-card-tools">
+                        <button type="button" class="star-btn ${starred ? "active" : ""}" data-star="${esc(k.id)}" aria-label="Đánh dấu chữ ${esc(k.glyph)}">${starred ? "★" : "☆"}</button>
+                        <button type="button" class="lesson-state-btn ${learned ? "completed" : ""}" data-learn-kanji="${esc(k.id)}">${learned ? "✓ Đã thuộc" : "Nhớ"}</button>
+                      </div>
+                    </div>
+                    <div class="sm-kanji-words">
+                      ${k.words.map(wd => `
+                        <div class="sm-kword-row">
+                          <div class="sm-kword-copy">
+                            <div class="sm-kword-jp" lang="ja">
+                              <b>${esc(wd.word)}</b>
+                              <small>${esc(wd.reading)}</small>
+                            </div>
+                            <span class="sm-kword-vi">${esc(wd.meaning)}</span>
+                          </div>
+                          <button type="button" class="icon-play-btn" data-speak-id="${esc(wd.id)}" data-speak-jp="${esc(wd.word)}" data-speak-reading="${esc(wd.reading)}" title="Nghe ${esc(wd.word)}" aria-label="Nghe ${esc(wd.word)}">🔊</button>
+                        </div>`).join("")}
+                    </div>
+                  </article>`;
+              }).join("")}
+            </div>`;
+
+        return `
+          <section class="day-section">
+            <div class="day-banner">
+              <div class="day-banner-title">
+                <span class="week-badge">TUẦN ${group.week} · NGÀY ${group.day}</span>
+                <h3><span lang="ja">${esc(group.dayJp)}</span> · ${esc(group.dayTitle)} <small style="color:var(--muted);font-weight:500">(${group.items.length} chữ · ${groupWords.length} từ)</small></h3>
+              </div>
+              <div class="day-banner-actions">
+                <button type="button" class="lesson-state-btn ${dayDone ? "completed" : ""}" data-toggle-day="${dayKey}">
+                  ${dayDone ? "✓ Đã xong bài" : "○ Đánh dấu xong"}
+                </button>
+                <button type="button" class="study-link" data-kanji-lesson="${lessonIdx}">▶ Nghe cả bài</button>
+                <button type="button" class="button button-outline" data-fc-kanji-day="${group.week}:${group.day}">↻ Flashcard</button>
+                <button type="button" class="button button-outline" data-quiz-day="kanji:${group.week}:${group.day}">問 Trắc nghiệm</button>
+              </div>
+            </div>
+            ${bodyHtml}
+          </section>`;
+      })
+      .join("");
   }
 
   /* ==================== 2. GRAMMAR VIEW ==================== */
@@ -415,6 +608,28 @@
     const week = $("#fc-week").value;
     const filter = $("#fc-filter").value;
 
+    if (type === "kanji-words") {
+      let pool = kanjiWordsList.filter(w => week === "all" || String(w.week) === week);
+      if (filter === "unlearned") {
+        const un = pool.filter(w => !state.learnedKanji.includes(w.kanjiId));
+        pool = un.length ? un : pool;
+      } else if (filter === "starred") {
+        pool = pool.filter(w => state.starred.includes(w.id) || state.starred.includes(w.kanjiId));
+      }
+      return shuffle(pool.map(kanjiWordToCard));
+    }
+
+    if (type === "kanji-chars") {
+      let pool = kanjiList.filter(k => week === "all" || String(k.week) === week);
+      if (filter === "unlearned") {
+        const un = pool.filter(k => !state.learnedKanji.includes(k.id));
+        pool = un.length ? un : pool;
+      } else if (filter === "starred") {
+        pool = pool.filter(k => state.starred.includes(k.id));
+      }
+      return shuffle(pool.map(kanjiCharToCard));
+    }
+
     if (type === "grammar") {
       let pool = grammarList.filter(g => week === "all" || String(g.week) === week);
       if (filter === "unlearned") {
@@ -446,10 +661,46 @@
     return shuffle(pool.map(vocabToCard));
   }
 
+  function kanjiWordToCard(w) {
+    return {
+      kind: "kanji-word",
+      id: w.id,
+      kanjiId: w.kanjiId,
+      wordId: w.id,
+      tag: `SÁCH KANJI · TUẦN ${w.week} NGÀY ${w.day}`,
+      front: w.word,
+      hint: w.reading,
+      sub: `Chữ ${w.glyph} (${w.hanViet}: ${w.gloss}) · ${w.dayJp}`,
+      back: w.meaning,
+      example: `On: ${w.on} · Kun: ${w.kun}`,
+      speakText: w.word,
+      speakReading: w.reading
+    };
+  }
+
+  function kanjiCharToCard(k) {
+    const first = k.words[0];
+    return {
+      kind: "kanji-char",
+      id: k.id,
+      kanjiId: k.id,
+      wordId: first?.id,
+      tag: `CHỮ KANJI · TUẦN ${k.week} NGÀY ${k.day}`,
+      front: k.glyph,
+      hint: `On: ${k.on} · Kun: ${k.kun}`,
+      sub: `${k.dayJp} · ${k.dayTitle}`,
+      back: `${k.hanViet} — ${k.gloss}`,
+      example: k.words.map(w => `${w.word} (${w.reading}): ${w.meaning}`).join(" · "),
+      speakText: first?.word || k.glyph,
+      speakReading: first?.reading
+    };
+  }
+
   function vocabToCard(v) {
     return {
       kind: "vocab",
       id: v.id,
+      wordId: v.id,
       tag: `TỪ VỰNG · TUẦN ${v.week} NGÀY ${v.day}`,
       front: v.word,
       hint: v.reading,
@@ -522,8 +773,13 @@
     } else {
       fcDone++;
       if (rating === "master") {
-        const arr = card.kind === "grammar" ? state.learnedGrammar : state.learnedVocab;
-        if (!arr.includes(card.id)) arr.push(card.id);
+        if (card.kind === "kanji-word" || card.kind === "kanji-char") {
+          const targetId = card.kanjiId || card.id;
+          if (!state.learnedKanji.includes(targetId)) state.learnedKanji.push(targetId);
+        } else {
+          const arr = card.kind === "grammar" ? state.learnedGrammar : state.learnedVocab;
+          if (!arr.includes(card.id)) arr.push(card.id);
+        }
         persist();
       }
     }
@@ -539,8 +795,8 @@
   let qzWrongInSession = [];
 
   function recordQuizAttempt(uid, isCorrect) {
-    const q = data.vocabQuiz.find(x => x.id === uid);
-    if (q) {
+    const q = data.vocabQuiz.find(x => x.id === uid) || (data.kanjiQuiz || []).find(x => x.id === uid);
+    if (q?.wordId) {
       window.DailyStudy?.mistake(q.wordId, !isCorrect);
     }
     state.quizAnswered = (Number(state.quizAnswered) || 0) + 1;
@@ -607,10 +863,13 @@
 
   function speakFlashcard() {
     const card = fcQueue[0];
-    if (card) speakJapanese(card.speakText, card.speakReading, card.kind === "vocab" ? card.id : undefined);
+    if (card) speakJapanese(card.speakText, card.speakReading, card.wordId || (card.kind === "vocab" ? card.id : undefined));
   }
 
   function speakQuiz(q) {
+    if (q.speakWord) {
+      return speakJapanese(q.speakWord, q.speakReading, q.wordId);
+    }
     const answer = q.options[q.answer];
     const prompt = q.q.replace(/^（[^）]*[a-zA-Z][^）]*）/, "").replace(/下線の言葉の読み方は？\s*/, "");
     if (prompt.includes("＝（　　）")) {
@@ -644,8 +903,9 @@
 
     qzAnsweredCurrent = false;
     const q = qzList[qzIndex];
+    const catLabel = q.category === "grammar" ? "NGỮ PHÁP" : q.category === "kanji" ? "SÁCH KANJI" : "TỪ VỰNG";
     $("#qz-progress").textContent = `Câu ${qzIndex + 1} / ${qzList.length}`;
-    $("#qz-source-tag").textContent = `${q.category === "grammar" ? "NGỮ PHÁP" : "TỪ VỰNG"} · TUẦN ${q.week} NGÀY ${q.day}`;
+    $("#qz-source-tag").textContent = `${catLabel} · TUẦN ${q.week} NGÀY ${q.day}`;
     $("#qz-score-pill").textContent = `Đúng: ${qzScore} / ${qzIndex}`;
     $("#qz-question-html").innerHTML = formatBlankSentence(q.q);
     $("#qz-explain-panel").classList.add("hidden");
@@ -726,13 +986,25 @@
         return;
       }
 
-      // Start the vocabulary tab on the day visible in the daily workspace.
+      // Start the vocabulary or kanji tab on the day visible in the daily workspace.
       if (currentView === "overview" && e.target.closest('[data-view="vocab"]')) {
         const {week, day} = window.DailyStudy.current();
         vocabWeek = String(week);
-        $("#sm-vocab-day").value = String(day);
+        $("#sm-vocab-day").value = day <= 5 ? String(day) : "all";
+      }
+      if (currentView === "overview" && e.target.closest('[data-view="kanji"]')) {
+        const {week, day} = window.DailyStudy.current();
+        kanjiWeek = String(week);
+        if ($("#sm-kanji-day")) $("#sm-kanji-day").value = String(day);
       }
       // Overview week jump buttons
+      const jk = e.target.closest("[data-jump-kanji]");
+      if (jk) {
+        kanjiWeek = jk.dataset.jumpKanji;
+        if ($("#sm-kanji-day")) $("#sm-kanji-day").value = "all";
+        router.go("kanji");
+        return;
+      }
       const jg = e.target.closest("[data-jump-grammar]");
       if (jg) {
         grammarWeek = jg.dataset.jumpGrammar;
@@ -757,7 +1029,13 @@
         return;
       }
 
-      // Week pills in Grammar / Vocab
+      // Week pills in Kanji / Grammar / Vocab
+      const kw = e.target.closest("[data-k-week]");
+      if (kw) {
+        kanjiWeek = kw.dataset.kWeek;
+        renderKanji();
+        return;
+      }
       const gw = e.target.closest("[data-g-week]");
       if (gw) {
         grammarWeek = gw.dataset.gWeek;
@@ -776,13 +1054,22 @@
       if (td) {
         const added = toggleInArray(state.completedDays, td.dataset.toggleDay);
         persist();
+        if (currentView === "kanji") renderKanji();
         if (currentView === "grammar") renderGrammar();
         if (currentView === "vocab") renderVocab();
         toast(added ? `Đã đánh dấu hoàn thành ${td.dataset.toggleDay} ✓` : "Đã bỏ đánh dấu hoàn thành ngày.");
         return;
       }
 
-      // Toggle grammar / vocab learned & star
+      // Toggle kanji / grammar / vocab learned & star
+      const lk = e.target.closest("[data-learn-kanji]");
+      if (lk) {
+        const added = toggleInArray(state.learnedKanji, lk.dataset.learnKanji);
+        persist();
+        renderKanji();
+        if (added) toast("Đã đánh dấu thuộc chữ Kanji ✓");
+        return;
+      }
       const lg = e.target.closest("[data-learn-grammar]");
       if (lg) {
         const added = toggleInArray(state.learnedGrammar, lg.dataset.learnGrammar);
@@ -802,6 +1089,7 @@
       if (st) {
         const added = toggleInArray(state.starred, st.dataset.star);
         persist();
+        if (currentView === "kanji") renderKanji();
         if (currentView === "grammar") renderGrammar();
         if (currentView === "vocab") renderVocab();
         toast(added ? "Đã thêm dấu ★ quan trọng" : "Đã bỏ dấu ★");
@@ -828,6 +1116,14 @@
         startQuiz();
         return;
       }
+      const fkd = e.target.closest("[data-fc-kanji-day]");
+      if (fkd) {
+        const [w, d] = fkd.dataset.fcKanjiDay.split(":");
+        const cards = kanjiWordsList.filter(x => String(x.week) === w && String(x.day) === d).map(kanjiWordToCard);
+        router.go("flashcard");
+        startFlashcards(cards);
+        return;
+      }
       const fd = e.target.closest("[data-fc-day]");
       if (fd) {
         const [w, d] = fd.dataset.fcDay.split(":");
@@ -852,6 +1148,9 @@
     });
 
     // Overview quick buttons
+    $("#btn-hero-kanji")?.addEventListener("click", () => {
+      router.go("kanji");
+    });
     $("#btn-hero-quiz").addEventListener("click", () => {
       router.go("quiz");
       startQuiz();
@@ -885,6 +1184,25 @@
       const pool = shuffle(allQuizzes.filter(q => q.category === "grammar" && gIds.has(q.refId)));
       router.go("quiz");
       startQuiz(pool);
+    });
+
+    // Kanji filters
+    $("#sm-kanji-search")?.addEventListener("input", renderKanji);
+    $("#sm-kanji-day")?.addEventListener("change", renderKanji);
+    $("#sm-kanji-display")?.addEventListener("change", renderKanji);
+    $("#sm-kanji-status")?.addEventListener("change", renderKanji);
+    $("#btn-fc-filtered-kanji")?.addEventListener("click", () => {
+      const kIds = new Set(getFilteredKanji().map(k => k.id));
+      const cards = kanjiWordsList.filter(w => kIds.has(w.kanjiId)).map(kanjiWordToCard);
+      router.go("flashcard");
+      startFlashcards(cards);
+    });
+    $("#btn-quiz-filtered-kanji")?.addEventListener("click", () => {
+      $("#qz-category").value = "kanji";
+      $("#qz-week").value = kanjiWeek;
+      $("#qz-day").value = $("#sm-kanji-day")?.value || "all";
+      router.go("quiz");
+      startQuiz();
     });
 
     // Vocab filters
@@ -972,16 +1290,22 @@
   }
 
   window.openSoumatomeDay = (week, day, view) => {
-    if (view === "grammar") {
+    if (view === "kanji") {
+      kanjiWeek = String(week);
+      if ($("#sm-kanji-search")) $("#sm-kanji-search").value = "";
+      if ($("#sm-kanji-status")) $("#sm-kanji-status").value = "all";
+      if ($("#sm-kanji-day")) $("#sm-kanji-day").value = String(day);
+    } else if (view === "grammar") {
       grammarWeek = String(week);
       $("#grammar-search").value = "";
       $("#grammar-status-filter").value = "all";
-      $("#grammar-day-filter").value = String(day);
+      $("#grammar-day-filter").value = day <= 5 ? String(day) : "all";
     } else {
-      $("#qz-category").value = "all";
+      $("#qz-category").value = view === "kanji-quiz" ? "kanji" : "all";
       $("#qz-week").value = String(week);
       $("#qz-day").value = String(day);
       $("#qz-limit").value = "999";
+      view = "quiz";
       startQuiz();
     }
     router.go(view);
@@ -993,11 +1317,12 @@
     updateHeaderBadges();
     bindEvents();
 
-    router = initRouter(["overview", "grammar", "vocab", "flashcard", "quiz"], view => {
+    router = initRouter(["overview", "kanji", "vocab", "grammar", "flashcard", "quiz"], view => {
       tts.stop();
       window.DailyStudy?.leave(view);
       currentView = view;
       if (view === "overview") renderOverview();
+      if (view === "kanji") renderKanji();
       if (view === "grammar") renderGrammar();
       if (view === "vocab") renderVocab();
       if (view === "flashcard" && !fcQueue.length) startFlashcards();

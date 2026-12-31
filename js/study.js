@@ -24,39 +24,56 @@
   const pad = n => String(n).padStart(2,"0");
   const smData = window.SOUMATOME_N3;
   const skData = window.SHINKANZEN_N3;
-  const units = io ? S.lessons.map((l,i) => ({
+  const smKanjiUnits = sm && smData.kanji?.length ? Array.from({length:42},(_,idx) => {
+    const week = Math.floor(idx/7)+1, day = idx%7+1;
+    const dayKanji = smData.kanji.filter(k => k.week===week && k.day===day);
+    const items = dayKanji.flatMap(k => k.words.map(wd => ({
+      id:wd.id, kanjiId:k.id, week, day, glyph:k.glyph, hanViet:k.hanViet,
+      gloss:`${k.hanViet} · ${k.gloss}`, on:k.on, kun:k.kun,
+      word:wd.word, reading:wd.reading, meaning:wd.meaning
+    })));
+    return {week, day, kanji:items, chars:dayKanji, title:`${dayKanji[0].dayJp} · ${dayKanji[0].dayTitle}`,
+      label:`Tuần ${week} · Ngày ${day}`,
+      goal:`Sách Soumatome Kanji · ${dayKanji.length} chữ (${dayKanji.map(k=>k.glyph).join(" ")}) · ${items.length} từ vựng trong sách`};
+  }) : [];
+  const baseUnits = io ? S.lessons.map((l,i) => ({
     label:"Bài " + pad(l.n) + " · " + l.topic, title:IRODORI_A2[i].title, goal:l.title, reading:IRODORI_A2[i].kana
   })) : sm ? KANJI_DAYS.map((kanji,i) => {
     const {week,day} = kanji[0];
     const vocab = smData.vocab.filter(w => w.week===week && w.day===day);
-    return {week,day,kanji,vocab,title:vocab[0].dayTitle,label:`Tuần ${week} · Ngày ${day}`,
-      goal:`${vocab.length} từ · ${kanji.length} chữ Kanji · 3 mẫu ngữ pháp`};
+    const bookKanji = smKanjiUnits.find(u => u.week===week && u.day===day);
+    return {week,day,kanji:bookKanji?.kanji||kanji,vocab,title:vocab[0].dayTitle,label:`Tuần ${week} · Ngày ${day}`,
+      goal:`${vocab.length} từ vựng chủ đề · 3 mẫu ngữ pháp`};
   }) : [...skData.drills,...skData.items].map((task,i) => ({
     task,label:task.skill ? "Bắt âm " + pad(i+1) : "Mondai " + (["kadai","point","gaiyo","hatsuwa","sokuji"].indexOf(task.type)+1) + " · Câu " + task.id.split("-")[1],
     title:task.title || task.question, goal:task.skill ? "Nghe câu ngắn và nhận diện âm." : "Nghe trước, chọn đáp án rồi xem lời thoại."
   }));
-  let unit = units[saved.unit] ? Number(saved.unit) : 0;
   const categories = io ? {title:"Tiêu đề",all:"Tất cả",kanji:"Kanji",source:"Danh mục JF"} :
-    sm ? {vocab:"Từ vựng",kanji:"Kanji",grammar:"Ngữ pháp"} : {listen:"Bài nghe",lines:"Luyện từng câu"};
-  let tab = Object.hasOwn(categories,saved.tab) ? saved.tab : Object.keys(categories)[0];
+    sm ? {kanji:"Sách Kanji (42 bài)",vocab:"Sách Từ vựng (30 ngày)",grammar:"Ngữ pháp"} : {listen:"Bài nghe",lines:"Luyện từng câu"};
+  let tab = Object.hasOwn(categories,saved.tab) ? saved.tab : (sm ? "kanji" : Object.keys(categories)[0]);
   if (tab === "grammar") tab = "vocab";
+  let vocabUnit = baseUnits[saved.unit] ? Number(saved.unit) : 0;
+  let kanjiUnit = smKanjiUnits[saved.kanjiUnit] ? Number(saved.kanjiUnit) : 0;
+  const activeUnits = () => (sm && tab==="kanji" && smKanjiUnits.length) ? smKanjiUnits : baseUnits;
+  const getUnitIdx = () => (sm && tab==="kanji" && smKanjiUnits.length) ? kanjiUnit : vocabUnit;
+  const setUnitIdx = v => { if (sm && tab==="kanji" && smKanjiUnits.length) kanjiUnit=v; else vocabUnit=v; };
   const legacy = sm ? load("soumatome-n3-v1") : {};
-  const priorVocab = new Set(legacy.learnedVocab || []);
+  const priorVocab = new Set([...(legacy.learnedVocab || []), ...(legacy.learnedKanji || [])]);
   const reviews = saved.reviews || {}, wrong = new Set(saved.wrong || []);
   if (sm && !saved.wrong) {
-    for (const q of smData.vocabQuiz) {
-      if (legacy.wrongQuizIds?.includes(q.id)) wrong.add(q.wordId);
+    for (const q of [...smData.vocabQuiz, ...(smData.kanjiQuiz || [])]) {
+      if (legacy.wrongQuizIds?.includes(q.id) && q.wordId) wrong.add(q.wordId);
     }
   }
   const settings = {...{rate:1,repeat:1,vi:false},...load("daily-player-v2")};
   let filter="all", index=0, queue=[], generation=0, playing=false, status="", limit=15;
   let pendingPlayback=false;
   let mode="list", reveal=false, answers=[], picked=null, score=0;
-  const current = () => units[unit];
+  const current = () => activeUnits()[getUnitIdx()];
   function save() {
     try {
       saved.cursor = queue[index]?.id;
-      localStorage.setItem(slot, JSON.stringify({unit,tab,reviews,wrong:[...wrong],cursor:saved.cursor}));
+      localStorage.setItem(slot, JSON.stringify({unit:vocabUnit,kanjiUnit,tab,reviews,wrong:[...wrong],cursor:saved.cursor}));
       localStorage.setItem("daily-player-v2",JSON.stringify(settings));
       localStorage.setItem("daily-last-v2",JSON.stringify({book,label:current().label+" · "+(sm ? current().title : sk ? current().title : categories[tab])}));
     } catch { toast("Không lưu được phiên học trên trình duyệt này."); }
@@ -67,6 +84,7 @@
   }
   const shuffled = list => (window.BookCommon || window.IrodoriUtils).shuffle(list);
   function words() {
+    const unit = getUnitIdx();
     if (io) {
       const lesson = S.allWords().filter(w=>w.lesson===unit+1);
       const indexed = new Map(lesson.map(w=>[w.id,w]));
@@ -90,7 +108,7 @@
     return t.lines.map((l,i)=>({id:t.id+"-"+i,word:l.text,meaning:t.linesVi[i],role:l.sp}));
   }
   function reviewed(w) {
-    return io ? !!S.state.words[w.id] : !!reviews[w.id] || priorVocab.has(w.id);
+    return io ? !!S.state.words[w.id] : !!reviews[w.id] || priorVocab.has(w.id) || (w.kanjiId && priorVocab.has(w.kanjiId));
   }
   function due(w) {
     return io ? S.isDue(w.id) : !reviews[w.id] || reviews[w.id].due<=Date.now();
@@ -118,8 +136,15 @@
     render();
   }
   function switchUnit(next, category=tab) {
-    if (!units[next]) return;
-    unit=next;tab=category;filter="all";
+    const prevTab = tab;
+    tab = category;
+    const list = activeUnits();
+    if (sm && prevTab !== category && next === undefined) {
+      next = getUnitIdx();
+    }
+    if (!list[next]) return;
+    setUnitIdx(next);
+    filter="all";
     reset();save();
     window.scrollTo(0,0);
   }
@@ -177,12 +202,14 @@
     playing=false;status=single?"Đã nghe mục này":"Đã nghe hết bài";sync();
   }
   function selector() {
+    const units = activeUnits(), unit = getUnitIdx();
     return `<div class="unit-picker">
       <button data-do="prev-unit" aria-label="Bài trước" ${!unit?"disabled":""}>‹</button>
       <select id="unit-select" aria-label="Chọn bài học">${units.map((u,i)=>`<option value="${i}" ${i===unit?"selected":""}>${esc(u.label+(io?"":" · "+u.title))}</option>`).join("")}</select>
       <button data-do="next-unit" aria-label="Bài tiếp theo" ${unit===units.length-1?"disabled":""}>›</button></div>`;
   }
   function render() {
+    const units = activeUnits(), unit = getUnitIdx();
     const u=current(), list=words(), known=list.filter(w=>!due(w)).length;
     const result=sk?load("shinkanzen-n3-v1").results||{}:{};
     const failures=units.map((v,i)=>({v,i})).filter(({v})=>sk&&result[v.task.id]?.correct===false);
@@ -213,8 +240,9 @@
         <select id="unit-filter" aria-label="Lọc thẻ">${labels.map(([v,t])=>`<option value="${v}" ${filter===v?"selected":""}>${t} (${list.filter(w=>v==="all"||v==="wrong"&&wrong.has(w.id)||v==="new"&&!reviewed(w)||v==="due"&&reviewed(w)&&due(w)).length})</option>`).join("")}</select>
         <button data-do="cards" ${!queue.length?"disabled":""}>${mode==="cards"?"Danh sách":"Ôn thẻ"}</button>
         ${!sk?`<button data-do="quiz" ${!queue.length?"disabled":""}>${mode==="quiz"?"Danh sách":"Trắc nghiệm"}</button>`:'<button data-do="task">Làm bài →</button>'}
+        ${sm&&tab==="kanji"?'<button data-do="open-kanji-book">Bảng 336 chữ →</button>':""}
       </div>
-      ${sm&&tab==="kanji"?'<p class="course-note">Kanji bổ trợ tự soạn · Âm On bằng katakana, âm Kun bằng hiragana.</p>':""}
+      ${sm&&tab==="kanji"?'<p class="course-note">Giáo trình <strong>日本語総まとめ N3 漢字</strong> · Trọn bộ 336 chữ Kanji &amp; 857 từ vựng gốc trong sách theo 6 tuần (42 bài).</p>':""}
       ${mode==="list"?playlist():practice()}
       ${io?`<p class="course-note">Học liệu miễn phí dựa trên <a href="https://www.irodori.jpf.go.jp/en/resources.html" target="_blank" rel="noopener">Irodori · The Japan Foundation</a>. Số sau JF là mã trong danh mục từ vựng. Nghĩa Việt biên soạn cho ứng dụng.</p>`:""}`}`;
     sync();
@@ -259,7 +287,8 @@
     const w=queue[index],type=index%3;
     const field=["gloss","reading","word"][type];
     const correct=w[field];
-    const pool=shuffled(KANJI_DAYS.flat().filter(x=>x[field]!==correct && (type!==2||!x.word.includes(w.glyph))));
+    const kanjiPool = smKanjiUnits.length ? smKanjiUnits.flatMap(u => u.kanji) : KANJI_DAYS.flat();
+    const pool=shuffled(kanjiPool.filter(x=>x[field]!==correct && (type!==2||!x.word.includes(w.glyph))));
     const options=[w];
     for(const x of pool) {
       if(!options.some(y=>y[field]===x[field]))options.push(x);
@@ -308,8 +337,17 @@
     if(!btn)return;
     const d=btn.dataset;
     if(d.tab) {
-      if(d.tab==="grammar"){stop();save();window.openSoumatomeDay(current().week,current().day,"grammar");}
-      else switchUnit(unit,d.tab);
+      if(d.tab==="grammar"){stop();save();window.openSoumatomeDay(current().week,Math.min(5,current().day),"grammar");}
+      else {
+        let nextIdx = undefined;
+        if (sm && d.tab !== tab) {
+          const cur = current();
+          const targetList = d.tab === "kanji" ? smKanjiUnits : baseUnits;
+          const match = targetList.findIndex(u => u.week === cur.week && u.day === Math.min(d.tab === "kanji" ? 7 : 5, cur.day));
+          if (match >= 0) nextIdx = match;
+        }
+        switchUnit(nextIdx, d.tab);
+      }
       return;
     }
     if(d.retry!==undefined) {
@@ -338,19 +376,23 @@
     switch(d.do) {
       case "patterns": {
         stop();save();
+        const uIdx = getUnitIdx();
         window.IrodoriLessonsView.setTopic("Tất cả");
         window.IrodoriApp.setView("lessons");
-        const details=$('[data-toggle-lesson="'+(unit+1)+'"]').closest(".lesson-card").querySelector(".lesson-grammar-box");
+        const details=$('[data-toggle-lesson="'+(uIdx+1)+'"]').closest(".lesson-card").querySelector(".lesson-grammar-box");
         details.open=true;
         details.scrollIntoView({block:"center"});
         break;
       }
+      case "open-kanji-book":
+        stop();save();
+        return window.openSoumatomeDay(current().week,current().day,"kanji");
       case "heading":
         stop();status="";sync();
         return A.play(current().title,{reading:current().reading,lang:"ja-JP",
           saved:S.state.jaVoiceURI,rate:settings.rate,onError:toast});
-      case "prev-unit": return switchUnit(unit-1);
-      case "next-unit": return switchUnit(unit+1);
+      case "prev-unit": return switchUnit(getUnitIdx()-1);
+      case "next-unit": return switchUnit(getUnitIdx()+1);
       case "task": stop();save();return window.openListeningTask(current().task);
       case "repeat": settings.repeat=settings.repeat%3+1;save();render();break;
       case "play":
@@ -369,7 +411,7 @@
           save();
           if(io) {
             const scope=queue;
-            $("#review-lesson-filter").value=String(unit+1);
+            $("#review-lesson-filter").value=String(getUnitIdx()+1);
             window.IrodoriApp.openReviewWithWords(scope,"quiz");
           } else window.openSoumatomeDay(current().week,current().day,"quiz");
           return;
@@ -387,13 +429,24 @@
     }
   });
   document.addEventListener("click",e=>{
-    const btn=e.target.closest("[data-unit-open],[data-kanji-day]");
+    const btn=e.target.closest("[data-unit-open],[data-kanji-day],[data-kanji-lesson]");
     if(!btn)return;
-    const dest=Number(btn.dataset.unitOpen??btn.dataset.kanjiDay);
-    pendingPlayback=sm && btn.hasAttribute("data-unit-open");
+    const isKanjiLesson = btn.hasAttribute("data-kanji-lesson");
+    const isKanjiDay = btn.hasAttribute("data-kanji-day");
+    let dest;
+    if (isKanjiLesson) {
+      dest = Number(btn.dataset.kanjiLesson);
+    } else if (isKanjiDay && smKanjiUnits.length) {
+      const vUnit = baseUnits[Number(btn.dataset.kanjiDay)];
+      dest = smKanjiUnits.findIndex(u => u.week === vUnit?.week && u.day === vUnit?.day);
+      if (dest < 0) dest = 0;
+    } else {
+      dest = Number(btn.dataset.unitOpen ?? btn.dataset.kanjiDay);
+    }
+    pendingPlayback=sm && (btn.hasAttribute("data-unit-open") || isKanjiLesson);
     if(io) window.IrodoriApp.setView(home);
     else location.hash=home;
-    switchUnit(dest,btn.hasAttribute("data-kanji-day")?"kanji":io?"all":"vocab");
+    switchUnit(dest,(isKanjiDay||isKanjiLesson)?"kanji":io?"all":"vocab");
   });
   window.DailyStudy = {
     mistake,
@@ -408,9 +461,9 @@
     },
     setRate(rate) { settings.rate=Number(rate);save(); },
     rememberTask(id) {
-      const n=units.findIndex(u=>u.task?.id===id);
+      const n=baseUnits.findIndex(u=>u.task?.id===id);
       if(n<0)return;
-      unit=n;tab="listen";filter="all";mode="list";index=0;queue=[];save();
+      vocabUnit=n;tab="listen";filter="all";mode="list";index=0;queue=[];save();
     }
   };
   window.addEventListener("pagehide",stop);

@@ -72,6 +72,29 @@ test("30 Soumatome days each have 12 words, 3 kanji, 3 patterns, 9 explained que
     for(const q of qs)assert.ok(q.explain&&q.options[q.answer]&&q.why.length===q.options.length);
   }
 });
+test("Soumatome N3 Kanji textbook covers all 336 Kanji, 42 lessons, 857 words and 168 explained quizzes",()=>{
+  const s=c.SOUMATOME_N3;
+  assert.equal(s.kanji.length,336);
+  assert.equal(new Set(s.kanji.map(k=>k.glyph)).size,336);
+  const days=new Set(s.kanji.map(k=>`${k.week}-${k.day}`));
+  assert.equal(days.size,42);
+  let wordCount=0;
+  for(const k of s.kanji){
+    assert.ok(k.week>=1&&k.week<=6&&k.day>=1&&k.day<=7);
+    assert.ok(k.hanViet&&k.gloss&&k.dayJp&&k.dayTitle&&k.words.length>0);
+    assert.match(k.glyph,/^\p{Script=Han}$/u);
+    for(const w of k.words){
+      wordCount++;
+      assert.ok(w.id&&w.word&&w.meaning&&!/[А-Яа-яЁё]/.test(w.meaning));
+      assert.match(w.reading,kana);
+    }
+  }
+  assert.equal(wordCount,857);
+  assert.equal(s.kanjiQuiz.length,168);
+  for(const q of s.kanjiQuiz){
+    assert.ok(q.explain&&q.options[q.answer]&&q.why.length===4&&q.speakWord&&q.wordId);
+  }
+});
 test("57 listening tasks retain choices, scripts, roles, translations and feedback",()=>{
   const {drills,items}=c.SHINKANZEN_N3;
   assert.deepEqual([drills.length,items.length,items.flatMap(i=>i.lines).length],[24,33,121]);

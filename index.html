@@ -60,8 +60,8 @@
           <div class="print"><span lang="ja">字</span><small>N3</small></div>
           <div class="cover-text">
             <h2>Soumatome<span aria-hidden="true">↗</span></h2>
-            <p>Từ vựng, Kanji và ngữ pháp · Nghe theo ngày, luyện đề có giải thích</p>
-            <div class="shelf-count"><b id="soumatome-progress-text"></b><span id="soumatome-sub-stat">90 chữ Kanji</span></div>
+            <p>Trọn bộ Sách Kanji (336 chữ &amp; 857 từ), Từ vựng (360 từ) và Ngữ pháp (90 mẫu)</p>
+            <div class="shelf-count"><b id="soumatome-progress-text"></b><span id="soumatome-sub-stat">336 chữ Kanji · 857 từ</span></div>
             <div class="meter"><i id="soumatome-progress-bar"></i></div>
           </div>
         </a>
@@ -100,19 +100,20 @@
       $("#irodori-sub-stat").textContent = iroKnown > 0 ? `${iroKnown} từ đã ôn` : "Sơ cấp 2";
 
       // 2. Soumatome live stats from localStorage ("soumatome-n3-v1")
-      const sm = load("soumatome-n3-v1", { completedDays: [], learnedGrammar: [], learnedVocab: [], wrongQuizIds: [], quizAnswered: 0, quizCorrect: 0 });
+      const sm = load("soumatome-n3-v1", { completedDays: [], learnedGrammar: [], learnedVocab: [], learnedKanji: [], wrongQuizIds: [], quizAnswered: 0, quizCorrect: 0 });
       const smDays = Array.isArray(sm.completedDays) ? sm.completedDays.length : 0;
       const smG = Array.isArray(sm.learnedGrammar) ? sm.learnedGrammar.length : 0;
       const smV = Array.isArray(sm.learnedVocab) ? sm.learnedVocab.length : 0;
+      const smK = Array.isArray(sm.learnedKanji) ? sm.learnedKanji.length : 0;
       const reviewed = Object.keys(load("daily-v2-soumatome", {}).reviews || {});
-      const studied = new Set([...(sm.learnedVocab || []), ...reviewed]).size;
-      const smPct = Math.min(100, Math.round(((smDays / 30) * 0.5 + ((smG + studied) / 540) * 0.5) * 100));
+      const studied = new Set([...(sm.learnedVocab || []), ...(sm.learnedKanji || []), ...reviewed]).size;
+      const smPct = Math.min(100, Math.round(((smDays / 30) * 0.4 + ((smG + studied) / 1300) * 0.6) * 100));
       $("#soumatome-progress-text").textContent = `${smDays} / 30 ngày`;
       $("#soumatome-progress-bar").style.width = `${smPct}%`;
-      if (reviewed.length) {
+      if (smK + smG + smV > 0) {
+        $("#soumatome-sub-stat").textContent = `${smK}/336 Kanji · ${smV} từ · ${smG} mẫu`;
+      } else if (reviewed.length) {
         $("#soumatome-sub-stat").textContent = `${reviewed.length} thẻ đã ôn`;
-      } else if (smG + smV > 0 || sm.quizAnswered > 0) {
-        $("#soumatome-sub-stat").textContent = `${smG} mẫu · ${smV} từ`;
       }
 
       // 3. Shinkanzen live stats from localStorage ("shinkanzen-n3-v1")

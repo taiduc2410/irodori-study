@@ -11,23 +11,25 @@
   <link rel="icon" type="image/png" sizes="192x192" href="assets/icons/icon-192.png">
   <link rel="apple-touch-icon" sizes="180x180" href="assets/icons/apple-touch-icon.png">
   <link rel="manifest" href="manifest.webmanifest">
-  <title>Soumatome N3 — Từ vựng, Ngữ pháp &amp; Trắc nghiệm giải thích lỗi sai</title>
+  <title>Soumatome N3 — Sách Kanji (336 chữ), Từ vựng, Ngữ pháp &amp; Trắc nghiệm giải thích lỗi sai</title>
   <link rel="stylesheet" href="styles/tokens.css">
   <link rel="stylesheet" href="styles/app.css">
-  <link rel="stylesheet" href="styles/books.css">
+  <link rel="stylesheet" href="styles/books.css?v=6">
   <script>try{var t=localStorage.getItem("irodori-theme-v1");if(t==="dark"||t==="light")document.documentElement.dataset.theme=t}catch(e){}</script>
   <script src="data/vocab-audio.js?v=2" defer></script>
-  <script src="data/books-audio.js?v=5" defer></script>
+  <script src="data/books-audio.js?v=6" defer></script>
   <script src="data/soumatome-n3-grammar-1.js" defer></script>
   <script src="data/soumatome-n3-grammar-2.js" defer></script>
-  <script src="data/soumatome-n3-vocab-1.js?v=5" defer></script>
-  <script src="data/soumatome-n3-vocab-2.js?v=5" defer></script>
-  <script src="js/audio.js?v=5" defer></script>
-  <script src="js/book-common.js?v=5" defer></script>
-  <script src="data/kanji-days.js?v=5" defer></script>
-  <script src="js/soumatome-app.js?v=5" defer></script>
-  <link rel="stylesheet" href="styles/study.css?v=5">
-  <script src="js/study.js?v=5" defer></script>
+  <script src="data/soumatome-n3-vocab-1.js?v=6" defer></script>
+  <script src="data/soumatome-n3-vocab-2.js?v=6" defer></script>
+  <script src="data/soumatome-n3-kanji-1.js?v=6" defer></script>
+  <script src="data/soumatome-n3-kanji-2.js?v=6" defer></script>
+  <script src="js/audio.js?v=6" defer></script>
+  <script src="js/book-common.js?v=6" defer></script>
+  <script src="data/kanji-days.js?v=6" defer></script>
+  <script src="js/soumatome-app.js?v=6" defer></script>
+  <link rel="stylesheet" href="styles/study.css?v=6">
+  <script src="js/study.js?v=6" defer></script>
 </head>
 <body data-book="soumatome">
   <div class="app-shell">
@@ -40,8 +42,9 @@
 
         <nav class="studio-nav" aria-label="Điều hướng Soumatome">
           <button class="nav-item active" type="button" data-view="overview">Học theo bài</button>
-          <button class="nav-item" type="button" data-view="grammar">Ngữ pháp <span class="nav-count" id="nav-grammar-count">90</span></button>
+          <button class="nav-item" type="button" data-view="kanji">Kanji <span class="nav-count" id="nav-kanji-count">336</span></button>
           <button class="nav-item" type="button" data-view="vocab">Từ vựng <span class="nav-count" id="nav-vocab-count">360</span></button>
+          <button class="nav-item" type="button" data-view="grammar">Ngữ pháp <span class="nav-count" id="nav-grammar-count">90</span></button>
           <button class="nav-item" type="button" data-view="flashcard">Ôn thẻ</button>
           <button class="nav-item" type="button" data-view="quiz">Trắc nghiệm <span class="nav-count" id="nav-wrong-badge" title="Số câu trong Sổ câu sai">0</span></button>
         </nav>
@@ -78,9 +81,9 @@
           <article class="hero-card hero-soumatome">
             <div class="hero-top">
               <div class="hero-copy">
-                <div class="hero-kicker"><span class="live-dot"></span> LỘ TRÌNH 30 NGÀY · TỪ VỰNG &amp; NGỮ PHÁP</div>
-                <h2>Học chắc bản chất,<br>hiểu rõ từng câu sai.</h2>
-                <p>Mỗi ngày gồm 3 mẫu ngữ pháp trọng tâm và 12 từ vựng theo chủ đề. Sau khi học, làm bài trắc nghiệm với giải thích cụ thể vì sao từng phương án đúng hoặc sai.</p>
+                <div class="hero-kicker"><span class="live-dot"></span> TRỌN BỘ 3 CUỐN SOUMATOME N3 · KANJI, TỪ VỰNG &amp; NGỮ PHÁP</div>
+                <h2>Học đủ 336 chữ Kanji,<br>từ vựng gốc &amp; hiểu rõ câu sai.</h2>
+                <p>Tích hợp đầy đủ sách <strong>Soumatome N3 Kanji</strong> (336 chữ Hán &amp; 857 từ vựng trong sách qua 42 bài biển báo, nhà ga, đơn từ, bản tin) cùng sách Từ vựng (360 từ) và Ngữ pháp (90 mẫu).</p>
               </div>
               <div class="studio-mark" aria-hidden="true">総</div>
             </div>
@@ -88,24 +91,32 @@
             <div class="hero-footer">
               <div class="hero-progress-wrap">
                 <div class="hero-progress-meta">
-                  <span>Tiến độ lộ trình 6 tuần (30 ngày)</span>
+                  <span>Tiến độ lộ trình 6 tuần</span>
                   <b id="sm-days-progress-label">0 / 30 ngày hoàn thành</b>
                 </div>
                 <div class="hero-progress"><span id="sm-days-progress-bar"></span></div>
               </div>
               <div class="hero-actions">
-                <button class="button button-jade" type="button" id="btn-hero-quiz">Làm bài trắc nghiệm <span>→</span></button>
-                <button class="button button-hero-ghost" type="button" id="btn-hero-continue-grammar">Học tiếp Ngữ pháp</button>
-                <button class="button button-hero-ghost" type="button" id="btn-hero-flashcard">↻ Ôn thẻ Flashcard</button>
+                <button class="button button-jade" type="button" id="btn-hero-kanji">Học Sách Kanji (336 chữ) <span>→</span></button>
+                <button class="button button-hero-ghost" type="button" id="btn-hero-quiz">Làm trắc nghiệm</button>
+                <button class="button button-hero-ghost" type="button" id="btn-hero-continue-grammar">Ngữ pháp</button>
+                <button class="button button-hero-ghost" type="button" id="btn-hero-flashcard">↻ Flashcard</button>
               </div>
             </div>
           </article>
 
           <div class="stats-grid">
             <article class="stat-card">
+              <div class="stat-top"><span class="stat-trend">SÁCH KANJI</span><span class="stat-icon jade">漢</span></div>
+              <div class="stat-body">
+                <b class="stat-number jade-text" id="sm-stat-kanji">0 / 336</b>
+                <span class="stat-label" id="sm-stat-kanji-sub">chữ Kanji · 857 từ trong sách</span>
+              </div>
+            </article>
+            <article class="stat-card">
               <div class="stat-top"><span class="stat-trend">NGỮ PHÁP</span><span class="stat-icon jade">文</span></div>
               <div class="stat-body">
-                <b class="stat-number jade-text" id="sm-stat-grammar">0 / 90</b>
+                <b class="stat-number" id="sm-stat-grammar">0 / 90</b>
                 <span class="stat-label">mẫu ngữ pháp đã thuộc</span>
               </div>
             </article>
@@ -113,21 +124,14 @@
               <div class="stat-top"><span class="stat-trend">TỪ VỰNG</span><span class="stat-icon teal">語</span></div>
               <div class="stat-body">
                 <b class="stat-number" id="sm-stat-vocab">0 / 360</b>
-                <span class="stat-label">từ vựng N3 đã nhớ</span>
-              </div>
-            </article>
-            <article class="stat-card">
-              <div class="stat-top"><span class="stat-trend">ĐỘ CHÍNH XÁC</span><span class="stat-icon ink">✓</span></div>
-              <div class="stat-body">
-                <b class="stat-number" id="sm-stat-acc">—</b>
-                <span class="stat-label" id="sm-stat-acc-sub">0 lượt trả lời trắc nghiệm</span>
+                <span class="stat-label">từ vựng chủ đề đã nhớ</span>
               </div>
             </article>
             <article class="stat-card stat-card-alert" style="cursor:pointer" id="card-review-wrong" title="Nhấn để ôn lại các câu từng làm sai">
               <div class="stat-top"><span class="stat-trend">SỔ CÂU SAI</span><span class="stat-icon vermilion">問</span></div>
               <div class="stat-body">
                 <b class="stat-number vermilion-text" id="sm-stat-wrong">0</b>
-                <span class="stat-label">câu sai cần làm lại ↗</span>
+                <span class="stat-label" id="sm-stat-acc-sub">câu sai cần làm lại ↗</span>
               </div>
             </article>
           </div>
@@ -141,7 +145,55 @@
       </details>
       </section>
 
-      <!-- ==================== 2. GRAMMAR VIEW ==================== -->
+      <!-- ==================== 2. KANJI BOOK VIEW (日本語総まとめ N3 漢字) ==================== -->
+      <section class="view" id="view-kanji">
+        <div class="page-intro">
+          <p class="eyebrow">SOUMATOME N3 · 漢字 (SÁCH KANJI GỐC — 336 CHỮ &amp; 857 TỪ VỰNG)</p>
+          <h1>Sách Kanji <em>Soumatome N3.</em></h1>
+          <p>Trọn bộ 6 tuần (42 bài học) theo đúng giáo trình <strong>日本語総まとめ N3 漢字</strong>: học chữ Hán kèm âm Hán Việt, On/Kun và toàn bộ <strong>857 từ vựng / từ ghép thực tế trong sách Kanji</strong> với giọng đọc AI chuẩn Nhật.</p>
+        </div>
+
+        <div class="toolbar-card">
+          <div class="toolbar-row">
+            <div class="filter-pills scroller-pills" id="kanji-week-pills" role="group" aria-label="Chọn tuần Sách Kanji"></div>
+            <span class="result-count" id="kanji-result-count"></span>
+          </div>
+          <div class="toolbar-row">
+            <label class="search-box" style="min-width:240px">
+              <span>⌕</span>
+              <input id="sm-kanji-search" type="search" placeholder="Tìm chữ Hán, âm Hán Việt (TRÚ, MÃN...), từ ghép (駐車場), kana, nghĩa..." aria-label="Tìm trong sách Kanji">
+            </label>
+            <div class="toolbar-controls">
+              <select id="sm-kanji-day" aria-label="Lọc theo ngày trong sách Kanji">
+                <option value="all">Tất cả 7 ngày</option>
+                <option value="1">Ngày 1</option>
+                <option value="2">Ngày 2</option>
+                <option value="3">Ngày 3</option>
+                <option value="4">Ngày 4</option>
+                <option value="5">Ngày 5</option>
+                <option value="6">Ngày 6</option>
+                <option value="7">Ngày 7 (Mở rộng &amp; Thực chiến)</option>
+              </select>
+              <select id="sm-kanji-display" aria-label="Chế độ hiển thị sách Kanji">
+                <option value="cards">Theo chữ Kanji (336 chữ)</option>
+                <option value="words">Tất cả từ trong sách (857 từ)</option>
+              </select>
+              <select id="sm-kanji-status" aria-label="Lọc theo trạng thái thuộc">
+                <option value="all">Mọi trạng thái</option>
+                <option value="unlearned">Chưa thuộc</option>
+                <option value="learned">Đã thuộc ✓</option>
+                <option value="starred">Đánh dấu ★</option>
+              </select>
+              <button type="button" class="button button-outline" id="btn-fc-filtered-kanji">↻ Ôn thẻ từ Kanji</button>
+              <button type="button" class="button button-jade" id="btn-quiz-filtered-kanji">問 Trắc nghiệm Kanji</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="sm-kanji-container"></div>
+      </section>
+
+      <!-- ==================== 3. GRAMMAR VIEW ==================== -->
       <section class="view" id="view-grammar">
         <div class="page-intro">
           <p class="eyebrow">SOUMATOME N3 · 文法 (NGỮ PHÁP)</p>
@@ -151,7 +203,7 @@
 
         <div class="toolbar-card">
           <div class="toolbar-row">
-            <div class="filter-pills" id="grammar-week-pills" role="group" aria-label="Chọn tuần ngữ pháp"></div>
+            <div class="filter-pills scroller-pills" id="grammar-week-pills" role="group" aria-label="Chọn tuần ngữ pháp"></div>
             <span class="result-count" id="grammar-result-count"></span>
           </div>
           <div class="toolbar-row">
@@ -192,7 +244,7 @@
 
         <div class="toolbar-card">
           <div class="toolbar-row">
-            <div class="filter-pills" id="vocab-week-pills" role="group" aria-label="Chọn tuần từ vựng"></div>
+            <div class="filter-pills scroller-pills" id="vocab-week-pills" role="group" aria-label="Chọn tuần từ vựng"></div>
             <span class="result-count" id="vocab-result-count-sm"></span>
           </div>
           <div class="toolbar-row">
@@ -245,8 +297,10 @@
           <div class="review-scope-inline">
             <label for="fc-type">LOẠI THẺ</label>
             <select id="fc-type">
-              <option value="vocab">Từ vựng (360 từ)</option>
-              <option value="grammar">Ngữ pháp (90 mẫu)</option>
+              <option value="kanji-words">Từ vựng Sách Kanji (857 từ)</option>
+              <option value="kanji-chars">Chữ Hán Sách Kanji (336 chữ · Hán Việt &amp; On/Kun)</option>
+              <option value="vocab">Từ vựng Sách Từ vựng (360 từ)</option>
+              <option value="grammar">Ngữ pháp Sách Ngữ pháp (90 mẫu)</option>
             </select>
             <select id="fc-week" aria-label="Chọn tuần ôn thẻ">
               <option value="all">Tất cả 6 tuần</option>
@@ -343,9 +397,10 @@
           <div class="review-scope-inline">
             <label for="qz-category">DẠNG BÀI</label>
             <select id="qz-category">
-              <option value="all">Tổng hợp Ngữ pháp + Từ vựng</option>
-              <option value="grammar">Chỉ Ngữ pháp (文法)</option>
-              <option value="vocab">Chỉ Từ vựng &amp; Kanji (語彙)</option>
+              <option value="all">Tổng hợp Kanji + Từ vựng + Ngữ pháp</option>
+              <option value="kanji">Chỉ Sách Kanji (漢字 · 336 chữ &amp; 857 từ)</option>
+              <option value="vocab">Chỉ Sách Từ vựng (語彙 · 360 từ)</option>
+              <option value="grammar">Chỉ Sách Ngữ pháp (文法 · 90 mẫu)</option>
               <option value="wrong">📕 Sổ câu sai (Ôn lại câu từng sai)</option>
             </select>
             <select id="qz-week" aria-label="Chọn tuần">
@@ -358,12 +413,14 @@
               <option value="6">Tuần 6</option>
             </select>
             <select id="qz-day" aria-label="Chọn ngày">
-              <option value="all">Cả tuần (Ngày 1–5)</option>
+              <option value="all">Cả tuần (Mọi ngày)</option>
               <option value="1">Ngày 1</option>
               <option value="2">Ngày 2</option>
               <option value="3">Ngày 3</option>
               <option value="4">Ngày 4</option>
               <option value="5">Ngày 5</option>
+              <option value="6">Ngày 6 (Sách Kanji)</option>
+              <option value="7">Ngày 7 (Thực chiến Kanji)</option>
             </select>
             <select id="qz-limit" aria-label="Số câu">
               <option value="10">10 câu</option>
@@ -424,11 +481,12 @@
     </main>
 
     <nav class="mobile-nav" aria-label="Điều hướng Soumatome trên điện thoại">
-      <button class="nav-item mobile-nav-item active" type="button" data-view="overview"><span class="nav-icon">⌂</span><span>Học theo bài</span></button>
-      <button class="nav-item mobile-nav-item" type="button" data-view="grammar"><span class="nav-icon">文</span><span>Ngữ pháp</span></button>
+      <button class="nav-item mobile-nav-item active" type="button" data-view="overview"><span class="nav-icon">⌂</span><span>Bài học</span></button>
+      <button class="nav-item mobile-nav-item" type="button" data-view="kanji"><span class="nav-icon">漢</span><span>Kanji</span></button>
       <button class="nav-item mobile-nav-item" type="button" data-view="vocab"><span class="nav-icon">語</span><span>Từ vựng</span></button>
+      <button class="nav-item mobile-nav-item" type="button" data-view="grammar"><span class="nav-icon">文</span><span>Ngữ pháp</span></button>
       <button class="nav-item mobile-nav-item" type="button" data-view="flashcard"><span class="nav-icon">↻</span><span>Ôn thẻ</span></button>
-      <button class="nav-item mobile-nav-item" type="button" data-view="quiz"><span class="nav-icon">問</span><span>Trắc nghiệm</span></button>
+      <button class="nav-item mobile-nav-item" type="button" data-view="quiz"><span class="nav-icon">問</span><span>Đề thi</span></button>
     </nav>
   </div>
 
